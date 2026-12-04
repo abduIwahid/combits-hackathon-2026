@@ -352,7 +352,7 @@ export default function RunPage() {
 
         <footer className="night-bg px-5 py-9 text-center">
           <p className="fell-sc text-[17px] tracking-wide text-goldbright">Flood Relief Planner</p>
-          <p className="mt-1.5 italic text-[#8e8163]">HackSphere &rsquo;26 · Team AXIONS · the model reads, the code decides.</p>
+          <p className="mt-1.5 italic text-[#8e8163]">HackSphere &rsquo;26 · Round 01 · Team AXIONS · the model reads, the code decides.</p>
         </footer>
       </div>
     </main>

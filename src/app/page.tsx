@@ -483,7 +483,7 @@ export default function Home() {
             Team AXIONS — Abdul Wahid (Team Lead) · Abdul Moiz
           </p>
           <p className="mt-1 text-[13.5px] italic text-[#8e8163]">
-            HackSphere &rsquo;26 · GDG On Campus · COMSATS University Islamabad, Attock Campus
+            HackSphere &rsquo;26 · Round 01 · GDG On Campus · COMSATS University Islamabad, Attock Campus
           </p>
           <p className="mt-4 text-[13.5px] tracking-wide text-[#8e8163]">
             One command · One page · Every figure traced to its message ·{" "}

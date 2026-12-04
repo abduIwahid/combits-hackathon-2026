@@ -15,6 +15,16 @@ model's own token counts.
 Built for HackSphere 2026 (GDG On Campus, COMSATS University Attock) by
 **Team AXIONS** — Abdul Wahid (team lead) and Abdul Moiz.
 
+## Round 01 — result (4 Dec 2026)
+
+**7th of 20+ teams · 88.5/100 · qualified for Round 2 (5 Dec 2026)**
+
+Plan 22/25 · AI integration 22/25 · Wrong-message handling 14/15 ·
+Efficiency & integrity **15/15** · UI/UX 8/10 · Presentation 7.5/10
+
+The code judged in Round 01 is frozen at the git tag `round-01`
+(see Releases). Round 2 work continues on `main`.
+
 ## The idea
 
 **The model only reads. Plain code plans.**
