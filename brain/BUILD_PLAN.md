@@ -10,7 +10,7 @@
 - [ ] Paste the statement into PRD.md; write the one-sentence core feature
 - [ ] Fix MUST scope (max 3 items) and the demo flow (max 5 steps)
 - [ ] Decide data: seed/local vs Supabase — log in DECISIONS.md
-- [ ] Deploy the empty shell to Vercel so the live URL exists from hour one
+- [x] Deploy the empty shell to Vercel so the live URL exists from hour one (done early, 4 Dec: combits-hackathon-2026.vercel.app)
 
 ## Phase 2 — Core build (the bulk of the time)
 - [ ] Core flow end to end with seed data

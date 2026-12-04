@@ -11,7 +11,7 @@ TBD — pasted here the moment the statement lands.
 TBD — one paragraph: what the app does, for whom, and the core flow.
 
 ## Live demo
-TBD — Vercel URL after the first deploy.
+https://combits-hackathon-2026.vercel.app (live now, auto-redeploys on every push to main)
 
 ## Tech stack
 - Next.js 16 (App Router) + React 19 + TypeScript
