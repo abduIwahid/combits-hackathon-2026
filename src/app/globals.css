@@ -24,7 +24,8 @@ body {
   line-height: 1.6;
 }
 
-button { cursor: pointer; }
+/* theme cursor only: the snitch is the pointer, the native cursor is hidden everywhere */
+* { cursor: none !important; }
 button:focus-visible, a:focus-visible { outline: 2px solid #c9a227; outline-offset: 2px; }
 
 .fell { font-family: var(--font-fell), Georgia, serif; }
