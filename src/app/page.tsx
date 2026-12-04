@@ -92,6 +92,21 @@ export default function Home() {
     } catch {}
   }, []);
 
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>(".magnetic"));
+    const offs = els.map((el) => {
+      const move = (e: MouseEvent) => {
+        const r = el.getBoundingClientRect();
+        el.style.transform = `translate(${(e.clientX - (r.left + r.width / 2)) * 0.22}px, ${(e.clientY - (r.top + r.height / 2)) * 0.28}px)`;
+      };
+      const leave = () => { el.style.transform = ""; };
+      el.addEventListener("mousemove", move);
+      el.addEventListener("mouseleave", leave);
+      return () => { el.removeEventListener("mousemove", move); el.removeEventListener("mouseleave", leave); };
+    });
+    return () => offs.forEach((f) => f());
+  }, [tab, data, busy]);
+
   async function runLive(update: boolean) {
     setRunErr("");
     const blocks = draft.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
@@ -272,10 +287,10 @@ export default function Home() {
                   <div>
                     <h3 className="fell-sc text-[1.15rem] text-accent-dark">Cost by area</h3>
                     <div className="mt-4 space-y-3.5">
-                      {areaCosts.map(([label, amt]) => (
+                      {areaCosts.map(([label, amt], ai) => (
                         <div key={label}>
                           <div className="flex justify-between gap-2 text-[0.95rem]"><span className="capitalize">{label}</span><span className="font-bold">{rs(amt)}</span></div>
-                          <div className="hp-bar mt-1"><div style={{ width: `${(amt / maxArea) * 100}%` }} /></div>
+                          <div className="hp-bar mt-1"><div style={{ width: `${(amt / maxArea) * 100}%`, animationDelay: `${ai * 120}ms` }} /></div>
                         </div>
                       ))}
                     </div>
@@ -493,11 +508,11 @@ export default function Home() {
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <button onClick={() => runLive(false)} disabled={!!busy}
-                    className="rounded-full bg-[#8c6d1f] px-6 py-3 font-bold text-[#fff7dd] shadow transition hover:bg-[#6d5516] disabled:opacity-50">
+                    className="magnetic rounded-full bg-[#8c6d1f] px-6 py-3 font-bold text-[#fff7dd] shadow hover:bg-[#6d5516] disabled:opacity-50">
                     Run new assessment
                   </button>
                   <button onClick={() => runLive(true)} disabled={!!busy}
-                    className="rounded-full border border-accent px-6 py-3 font-bold text-accent-dark transition hover:bg-[#c9a227]/15 disabled:opacity-50">
+                    className="magnetic rounded-full border border-accent px-6 py-3 font-bold text-accent-dark hover:bg-[#c9a227]/15 disabled:opacity-50">
                     Send as update
                   </button>
                   {busy && <span className="italic text-faint">{busy}</span>}
