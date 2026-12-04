@@ -8,3 +8,7 @@
 - Fluid by default: sizes use responsive Tailwind steps; nothing overflows at 320px or at high zoom.
 - No emojis in UI. No dark mode unless the problem demands it.
 - Real photography over generated imagery if photos are needed; no faces in general imagery.
+
+## Source
+- Aurora by ThemeWagon — live demo: https://aurora.themewagon.com/pages/landing/homepage
+- Full capture in the main brain: brain/general/aurora-template.md (tokens, components, layout notes).
