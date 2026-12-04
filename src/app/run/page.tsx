@@ -59,6 +59,9 @@ export default function RunPage() {
   const [runErr, setRunErr] = useState("");
   const [hasStore, setHasStore] = useState(false);
   const [result, setResult] = useState<any>(null);
+  const [chat, setChat] = useState<Array<{ who: "you" | "agent"; text: string }>>([]);
+  const [chatText, setChatText] = useState("");
+  const [chatBusy, setChatBusy] = useState(false);
   const plan = result?.plan;
   const areaCosts: Array<[string, number]> = (() => {
     const m = new Map<string, number>();
@@ -105,6 +108,52 @@ export default function RunPage() {
       setBusy("");
       setRunErr(e?.message || "Something went wrong.");
     }
+  }
+
+  async function sendChat() {
+    const textMsg = chatText.trim();
+    if (!textMsg || chatBusy) return;
+    let store: any = null;
+    try { store = JSON.parse(localStorage.getItem("relief_store") || "null"); } catch {}
+    if (!store) { setChat((c) => [...c, { who: "agent", text: "Run an assessment first — then I will remember it and take your updates here." }]); return; }
+    const prev = result?.plan?.summary;
+    setChat((c) => [...c, { who: "you", text: textMsg }]);
+    setChatText("");
+    setChatBusy(true);
+    try {
+      const r = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "ingest", store, message: textMsg }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "Reading failed.");
+      const r2 = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "solve", store: j.store }) });
+      const j2 = await r2.json();
+      if (!r2.ok) throw new Error(j2.error || "Planning failed.");
+      try {
+        localStorage.setItem("relief_store", JSON.stringify(j2.store));
+        localStorage.setItem("relief_result", JSON.stringify({ data: j2.data, trace: j2.trace }));
+      } catch {}
+      setResult(j2.data);
+      const msgs = j2.data.messages || [];
+      const last: any = msgs[msgs.length - 1] || {};
+      const now = j2.data.plan.summary;
+      let reply = "";
+      if (last.status === "rejected") reply = `Refused. ${last.reason || "It breaks a rule in the pack."}`;
+      else if (last.status === "irrelevant") reply = "Noted — but it carries no planning facts, so the plan is unchanged.";
+      else if (last.status === "error") reply = "That message could not be read. The plan is unchanged and still valid.";
+      else {
+        const bits: string[] = [];
+        if (prev) {
+          if (prev.total_cost !== now.total_cost) bits.push(`total cost ${rs(prev.total_cost)} → ${rs(now.total_cost)}`);
+          if (prev.total_kg !== now.total_kg) bits.push(`ration ${prev.total_kg.toLocaleString()} kg → ${now.total_kg.toLocaleString()} kg`);
+          if (prev.families !== now.families) bits.push(`families ${prev.families} → ${now.families}`);
+        }
+        reply = bits.length ? `Applied — ${bits.join(" · ")}. The dashboard above is updated.` : "Applied. The plan totals are unchanged, and the dashboard above reflects it.";
+        if (last.status === "stale") reply = "Recorded — its facts were superseded by a later message, so the plan stands.";
+      }
+      setChat((c) => [...c, { who: "agent", text: reply }]);
+    } catch (e: any) {
+      setChat((c) => [...c, { who: "agent", text: e?.message || "Something went wrong — the plan is unchanged." }]);
+    }
+    setChatBusy(false);
   }
 
   return (
@@ -264,6 +313,40 @@ export default function RunPage() {
                 </p>
               </section>
             </>
+          )}
+
+          {(plan || hasStore) && (
+            <section className="hp-panel mt-10 p-[clamp(18px,3vw,30px)]">
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">Talk to the Agent</h2>
+                <p className="italic text-faint">it remembers this assessment — just say the update</p>
+              </div>
+              <div className="mt-5 max-h-[320px] space-y-3 overflow-auto pr-1">
+                {chat.length === 0 && (
+                  <p className="italic text-faint">Try: “Ration rate is now Rs 350 per kg.” — or paste any new message, even a wrong one, and watch it being checked.</p>
+                )}
+                {chat.map((m, i) => (
+                  <div key={i} className={m.who === "you" ? "flex justify-end" : "flex justify-start"}>
+                    <p className={m.who === "you"
+                      ? "max-w-[80%] rounded-2xl rounded-br-sm bg-[#8c6d1f] px-4 py-2.5 leading-relaxed text-[#fff7dd]"
+                      : "max-w-[80%] rounded-2xl rounded-bl-sm border border-line bg-[#fffaf0]/80 px-4 py-2.5 leading-relaxed text-ink"}>
+                      {m.text}
+                    </p>
+                  </div>
+                ))}
+                {chatBusy && <p className="italic text-faint">The agent is reading…</p>}
+              </div>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <input value={chatText} onChange={(e) => setChatText(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") sendChat(); }}
+                  placeholder="Say the update in plain words…"
+                  className="min-w-[220px] flex-1 rounded-full border border-line bg-[#fffaf0]/70 px-5 py-3 text-ink outline-none focus:border-accent" />
+                <button onClick={sendChat} disabled={chatBusy}
+                  className="magnetic rounded-full bg-[#8c6d1f] px-6 py-3 font-bold text-[#fff7dd] shadow hover:bg-[#6d5516] disabled:opacity-50">
+                  Send
+                </button>
+              </div>
+            </section>
           )}
         </div>
 
