@@ -79,7 +79,6 @@ export default function Home() {
   const [data, setData] = useState<any>(null);
   const [trace, setTrace] = useState<string>("");
   const [error, setError] = useState<string>("");
-  const [apiKey, setApiKey] = useState("");
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState("");
   const [runErr, setRunErr] = useState("");
@@ -87,7 +86,6 @@ export default function Home() {
 
   useEffect(() => {
     try {
-      setApiKey(localStorage.getItem("groq_key") || "");
       setHasStore(!!localStorage.getItem("relief_store"));
     } catch {}
   }, []);
@@ -110,18 +108,16 @@ export default function Home() {
   async function runLive(update: boolean) {
     setRunErr("");
     const blocks = draft.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
-    if (!apiKey.trim()) { setRunErr("Add your Groq API key first — it stays in this browser."); return; }
     if (!blocks.length) { setRunErr("Paste at least one message, or upload a .txt pack."); return; }
     let store: any = null;
     if (update) {
       try { store = JSON.parse(localStorage.getItem("relief_store") || "null"); } catch {}
       if (!store) { setRunErr("No earlier run is saved in this browser — run a new assessment first."); return; }
     }
-    try { localStorage.setItem("groq_key", apiKey.trim()); } catch {}
     try {
       for (let i = 0; i < blocks.length; i++) {
         setBusy(`Reading message ${i + 1} of ${blocks.length}…`);
-        const r = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "ingest", api_key: apiKey.trim(), store, message: blocks[i] }) });
+        const r = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "ingest", store, message: blocks[i] }) });
         const j = await r.json();
         if (!r.ok) throw new Error(j.error || "Reading failed.");
         store = j.store;
@@ -480,18 +476,11 @@ export default function Home() {
                 <p className="italic text-faint">the same engine, from this page</p>
               </div>
               <p className="mt-3 max-w-[68ch] leading-relaxed">
-                Paste a pack of messages below, or upload the .txt file. The model reads each message;
+                Paste a pack of messages below, or upload the .txt file. The engine runs on the server — no key, no setup. The model reads each message;
                 plain code does the planning — exactly as the command-line run does. Afterwards, paste a
                 single new message and send it as an update: the plan re-plans around it.
               </p>
               <div className="mt-6 grid gap-5">
-                <div>
-                  <label className="fell-sc text-[1.05rem] text-accent-dark" htmlFor="groq-key">Your Groq API key</label>
-                  <input id="groq-key" type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)}
-                    placeholder="gsk_…" autoComplete="off"
-                    className="mt-1.5 w-full rounded border border-line bg-[#fffaf0]/70 px-3 py-2.5 text-ink outline-none focus:border-accent" />
-                  <p className="mt-1 text-[0.88rem] italic text-faint">Kept only in this browser. Sent only with your own run; never stored on the server, never in the code.</p>
-                </div>
                 <div>
                   <label className="fell-sc text-[1.05rem] text-accent-dark" htmlFor="pack-text">Messages</label>
                   <textarea id="pack-text" rows={10} value={draft} onChange={(e) => setDraft(e.target.value)}

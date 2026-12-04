@@ -824,7 +824,7 @@ class handler(BaseHTTPRequestHandler):
         try:
             if action == "ingest":
                 if not key:
-                    return self._send(400, {"error": "Add your Groq API key first. It stays in your browser and is sent only with your own run."})
+                    return self._send(400, {"error": "The server key is not configured yet. Add GROQ_API_KEY in the Vercel project settings, then redeploy."})
                 message = (req.get("message") or "").strip()
                 if not message:
                     return self._send(400, {"error": "Empty message."})
