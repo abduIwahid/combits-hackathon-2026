@@ -87,11 +87,25 @@ export default function Home() {
     fetch("/data/trace.txt").then((r) => r.text()).then(setTrace).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    const els = document.querySelectorAll("[data-slide]");
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.08 });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [data, tab]);
+
   const plan = data?.plan;
   const messages: Msg[] = data?.messages || [];
   const s = plan?.summary;
   const tokenTotal = (trace.match(/TOTAL TOKENS \(full run\): (\d+)/) || [])[1];
   const rejected = messages.filter((m) => m.status === "rejected");
+  const areaCosts: Array<[string, number]> = (() => {
+    const m = new Map<string, number>();
+    (plan?.budget.pools || []).forEach((p: any) => (p.charges || []).forEach((c: any) => m.set(c.label, (m.get(c.label) || 0) + c.amount)));
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  })();
+  const maxArea = areaCosts[0]?.[1] || 1;
+  const kgPerDay = plan ? plan.food.total_kg / plan.food.days : 0;
 
   return (
     <main className="min-h-screen">
@@ -161,15 +175,78 @@ export default function Home() {
         </div>
       </header>
 
+      {/* Scroll Text Marquee — ui-layouts #207, hand-rolled */}
+      <div className="marquee" aria-hidden="true">
+        <div className="track">
+          {[0, 1].map((n) => (
+            <span key={n}>The model only reads <i>✦</i> Plain code plans <i>✦</i> Every figure traced to its message <i>✦</i> Funds never mix <i>✦</i> Claims checked, refusals explained <i>✦</i> Shortfalls reported, never hidden <i>✦</i></span>
+          ))}
+        </div>
+      </div>
+
       {/* ---------- parchment body ---------- */}
-      <div className="parchment-bg">
+      <div key={tab} className="parchment-bg">
         <div className="mx-auto max-w-[1120px] px-[clamp(1.1rem,4vw,2.5rem)] py-[clamp(2rem,5vw,3.6rem)]">
           {error && <div className="hp-panel rise p-4 italic text-muted">{error}</div>}
 
           {plan && tab === "plan" && (
             <>
+              {/* Dashboard — graphical view of the same figures */}
+              <section className="stack-card" data-slide style={{ top: "10px", ["--sx" as any]: "-44px" }}>
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">The Dashboard</h2>
+                  <p className="italic text-faint">the whole operation, drawn</p>
+                </div>
+                <div className="mt-6 grid gap-x-10 gap-y-9 lg:grid-cols-3">
+                  <div>
+                    <h3 className="fell-sc text-[1.15rem] text-accent-dark">Where the money sits</h3>
+                    <div className="mt-4 flex flex-wrap gap-5">
+                      {plan.budget.pools.map((p: any, i: number) => {
+                        const C = 2 * Math.PI * 34;
+                        const frac = p.amount > 0 ? (p.amount - p.remaining) / p.amount : 0;
+                        return (
+                          <div key={i} className="text-center">
+                            <svg width="92" height="92" viewBox="0 0 92 92">
+                              <circle cx="46" cy="46" r="34" fill="none" stroke="rgba(107,83,32,.18)" strokeWidth="10" />
+                              <circle cx="46" cy="46" r="34" fill="none" stroke="#8c6d1f" strokeWidth="10" strokeLinecap="round"
+                                strokeDasharray={`${frac * C} ${C}`} transform="rotate(-90 46 46)" />
+                              <text x="46" y="51" textAnchor="middle" fontFamily="Georgia,serif" fontSize="16" fill="#4a3410">{Math.round(frac * 100)}%</text>
+                            </svg>
+                            <p className="mt-1 max-w-[110px] text-[0.85rem] italic leading-tight text-faint">{p.areas.join(" / ")} spent</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="fell-sc text-[1.15rem] text-accent-dark">Cost by area</h3>
+                    <div className="mt-4 space-y-3.5">
+                      {areaCosts.map(([label, amt]) => (
+                        <div key={label}>
+                          <div className="flex justify-between gap-2 text-[0.95rem]"><span className="capitalize">{label}</span><span className="font-bold">{rs(amt)}</span></div>
+                          <div className="hp-bar mt-1"><div style={{ width: `${(amt / maxArea) * 100}%` }} /></div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="fell-sc text-[1.15rem] text-accent-dark">Ration build-up</h3>
+                    <div className="mt-4 flex h-[120px] items-end gap-2.5">
+                      {Array.from({ length: plan.food.days }, (_, d) => (
+                        <div key={d} className="flex flex-1 flex-col items-center gap-1.5">
+                          <span className="text-[0.8rem] font-bold">{Math.round(kgPerDay * (d + 1)).toLocaleString()}</span>
+                          <div className="w-full" style={{ height: `${((d + 1) / plan.food.days) * 74}px`, background: "repeating-linear-gradient(180deg,#8c6d1f 0 6px,#c9a227 6px 12px)" }} />
+                          <span className="text-[0.8rem] italic text-faint">Day {d + 1}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-[0.88rem] italic text-faint">cumulative kg, {Math.round(kgPerDay).toLocaleString()} kg a day</p>
+                  </div>
+                </div>
+              </section>
+
               {/* Shelter */}
-              <section className="rise">
+              <section className="stack-card" data-slide style={{ top: "20px", ["--sx" as any]: "44px" }}>
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">The Map — Shelter</h2>
                   <p className="italic text-faint">women-and-children section kept separate in every camp ({plan.shelter.women_children_pct}%)</p>
@@ -188,10 +265,9 @@ export default function Home() {
                 </div>
               </section>
 
-              <div className="hairline my-[clamp(2rem,5vw,3.4rem)]" />
 
               {/* Food + Medical */}
-              <section className="rise grid gap-x-12 gap-y-10 lg:grid-cols-2">
+              <section className="stack-card grid gap-x-12 gap-y-10 lg:grid-cols-2" data-slide style={{ top: "30px", ["--sx" as any]: "-44px" }}>
                 <div>
                   <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">The Larder — Food</h2>
                   <p className="mt-3 text-[1.06rem] leading-relaxed">
@@ -213,10 +289,9 @@ export default function Home() {
                 </div>
               </section>
 
-              <div className="hairline my-[clamp(2rem,5vw,3.4rem)]" />
 
               {/* Transport */}
-              <section className="rise">
+              <section className="stack-card" data-slide style={{ top: "40px", ["--sx" as any]: "44px" }}>
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">Journeys — Transport</h2>
                   <p className="italic text-faint">every load weighed against its vehicle</p>
@@ -244,10 +319,9 @@ export default function Home() {
                 </div>
               </section>
 
-              <div className="hairline my-[clamp(2rem,5vw,3.4rem)]" />
 
               {/* Budget — the vaults */}
-              <section className="rise">
+              <section className="stack-card" data-slide style={{ top: "50px", ["--sx" as any]: "-44px" }}>
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">Gringotts — The Vaults</h2>
                   <p className="italic text-faint">donor pools never mix; each cost is charged only to its own pool</p>
@@ -271,10 +345,9 @@ export default function Home() {
                 </div>
               </section>
 
-              <div className="hairline my-[clamp(2rem,5vw,3.4rem)]" />
 
               {/* Shifts + decisions */}
-              <section className="rise grid gap-x-12 gap-y-10 lg:grid-cols-2">
+              <section className="stack-card grid gap-x-12 gap-y-10 lg:grid-cols-2" data-slide style={{ top: "60px", ["--sx" as any]: "44px" }}>
                 <div>
                   <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">Prefect Rota — Shifts</h2>
                   {plan.shifts.volunteers ? (
@@ -307,10 +380,9 @@ export default function Home() {
                 </section>
               ))}
 
-              <div className="hairline my-[clamp(2rem,5vw,3.4rem)]" />
 
               {/* Self-check */}
-              <section className="rise">
+              <section className="stack-card" data-slide style={{ top: "70px", ["--sx" as any]: "-44px" }}>
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">The Sorting of Checks</h2>
                   <p className="italic text-faint">the plan re-verified by code after every run and update</p>

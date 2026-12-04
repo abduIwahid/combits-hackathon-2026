@@ -117,3 +117,26 @@ button:focus-visible, a:focus-visible { outline: 2px solid #c9a227; outline-offs
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- ui-layouts patterns, hand-rolled (library #207 marquee, #208 stacking cards) ---------- */
+/* Scroll Text Marquee (#207): constant-speed band, duplicated track for a seamless loop */
+.marquee { overflow: hidden; background: linear-gradient(180deg, #1d0605, #150404); border-block: 1px solid rgba(201, 162, 39, 0.4); padding: 10px 0; }
+.marquee .track { display: flex; width: max-content; animation: scrollx 32s linear infinite; }
+.marquee span { font-family: var(--font-fellsc), Georgia, serif; color: #e9c766; font-size: 15.5px; letter-spacing: 0.12em; padding: 0 24px; white-space: nowrap; }
+.marquee i { color: #a03a30; font-style: normal; }
+@keyframes scrollx { to { transform: translateX(-50%); } }
+
+/* Stacking Cards (#208): CSS-sticky stack, each panel pins and the next slides over it */
+.stack-card {
+  position: sticky;
+  background: linear-gradient(170deg, #f6edcb, #ead9ac);
+  border: 1px solid rgba(122, 94, 32, 0.5);
+  border-radius: 6px;
+  box-shadow: 0 -8px 22px rgba(42, 26, 4, 0.10), 0 16px 32px rgba(42, 26, 4, 0.16);
+  padding: clamp(18px, 3vw, 30px);
+  margin-bottom: 26px;
+}
+
+/* sliding reveal: sections glide in from alternating sides as they enter */
+[data-slide] { opacity: 0; transform: translateX(var(--sx, -44px)); transition: opacity 0.75s cubic-bezier(0.22, 0.9, 0.3, 1), transform 0.75s cubic-bezier(0.22, 0.9, 0.3, 1); }
+[data-slide].in { opacity: 1; transform: none; }
