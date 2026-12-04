@@ -4,12 +4,46 @@ An agent system that reads a pack of messy relief-coordination messages
 (emails, WhatsApp texts, notices — English and Roman Urdu) and plans a
 5-day flood relief operation: shelter, food, transport, medical, budget
 and volunteer shifts. Messages may be stale, conflicting or irrelevant;
-the system resolves them, keeps every donor fund in its own pool, and
-prints a full trace of every model call with the model's own token counts.
+the system resolves them, keeps every donor fund in its own pool, refuses
+impossible orders, and prints a full trace of every model call with the
+model's own token counts.
 
-Built for HackSphere 2026 (GDG On Campus, COMSATS University Attock).
+**Live site: [combits-hackathon-2026.vercel.app](https://combits-hackathon-2026.vercel.app)**
 
-## The one command
+![The Flood Relief Planner frontend](frontend.png)
+
+Built for HackSphere 2026 (GDG On Campus, COMSATS University Attock) by
+**Team AXIONS** — Abdul Wahid (team lead) and Abdul Moiz.
+
+## The idea
+
+**The model only reads. Plain code plans.**
+
+A small language model (Groq `openai/gpt-oss-20b`, temperature 0) reads
+each message once and extracts facts, rules and claims as structured
+JSON. It never calculates and never decides. All arithmetic, conflict
+resolution, fund-pool separation and validation are deterministic code,
+so the same pack always produces the same plan — and every figure in the
+plan cites the message it came from.
+
+No fact about any pack is typed into the code. The same engine plans any
+pack it is given.
+
+## Use it on the website
+
+- **Landing page** — the whole system at a glance: the plan, the full
+  model-call trace, and every message flagged as used, stale, rejected or
+  irrelevant.
+- **Assessment page (`/run`)** — paste a pack of messages or upload the
+  `.txt` file and the site plans it on the spot; the dashboard (fund
+  donuts, cost-by-area bars, the five-day ration build-up) appears on the
+  same page. Send further messages from the same page to update the plan.
+  The engine runs server-side (`api/run.py`, the same pipeline as the
+  command line) with the Groq key held in the Vercel environment — no key
+  is asked for or stored in the browser.
+- **About page (`/about`)** — the problem, the approach and the team.
+
+## Or run the one command
 
 ```bash
 python relief-system/run.py relief-system/sample_pack.txt
@@ -20,77 +54,55 @@ The same command is used for everything:
 - **First run:** pass the message pack file. The system reads every
   message, builds the plan, prints the plan and the trace, and saves
   `relief-system/output/plan.json`, `output/trace.txt` and
-  `output/messages.json`.
+  `output/messages.json` (copied to `public/data/` for the website).
 - **New message afterwards:** write it to a file and run the same
-  command with that file. The plan is updated; only the affected areas
-  are re-planned, and the update's own token total is printed.
-- A file with many messages always starts a fresh operation.
+  command with that file. The plan updates; an update uses at most 5
+  model calls and finishes in under a minute.
+- A file with 4+ messages always starts a fresh operation.
 
-No flags, no hints, no edits between runs — and no facts typed into the
-code. Every number in the plan comes from the message file.
-
-## Setup
-
-1. Python 3.10+ (standard library only — nothing to install).
-2. A Groq API key: copy `relief-system/.env.example` to
-   `relief-system/.env` and set `GROQ_API_KEY`. Test the key first:
-   a full run of the sample pack takes ~35 seconds (limit: 2 minutes)
-   and each update a few seconds (limit: 1 minute, max 5 model calls —
-   this system uses exactly 1).
+Setup for local runs: put your Groq key in `relief-system/.env`
+(`GROQ_API_KEY=...`, see `relief-system/.env.example`). Python 3 standard
+library only — nothing to install.
 
 ## How it works
 
-- **The model only reads.** One small, fast model
-  (`openai/gpt-oss-20b` on Groq) turns each message into structured
-  facts, rules and claims as JSON. Language — including Roman Urdu —
-  is the model's job.
-- **Plain code does everything else.** Arithmetic, conflict resolution
-  (a stated rule wins; dated facts supersede older ones), fund-pool
-  separation, vehicle capacity and road-rule checks, cold-chain routing
-  and shift feasibility are deterministic code in
-  `relief-system/plan.py`. That is why the plan is auditable: every
-  decision cites its source message and the rule applied.
-- **Wrong messages are caught by validation, not by guessing.** Claims
-  are checked against every stated rule — vehicle capacity, fund
-  separation, hour limits, road rules. A breaking claim is rejected, the
-  plan stays valid, and the trace states the specific rule it broke.
-- **The plan checks itself.** After every run, eight checks (capacity,
-  fund separation, weight limits, closed roads, cold chain, staff hours,
-  count resolution, separate sections) print PASS/FAIL with the plan.
-  Facts the solver cannot apply are listed for coordinator review,
-  never silently dropped. A failed or empty model call gets exactly one
-  repair call, recorded in the trace.
-- **Token discipline.** One reading call per message, a compact
-  extraction schema, a small model, and zero model calls in planning.
-  The sample pack's full run uses ~9,000-10,500 tokens end to end.
+1. **Read** — one model call per message → facts, rules, claims (plus at
+   most one repair call if a read fails).
+2. **Resolve** — stated rules win; dated facts supersede older ones;
+   family counts follow the pack's own resolution rule.
+3. **Plan** — shelter, food, transport, medical, budget and volunteer
+   shifts are computed in code. Donor pools never mix; a shortfall is
+   reported, never quietly covered from another pool.
+4. **Validate** — every claim is checked in code: transport loads, fund
+   transfers, work hours, vehicle routes. The sample pack's wrong
+   message — *"send the whole month of rations in one truck"* (10,080 kg
+   against a 1,000 kg truck) — is rejected with the reason printed.
+5. **Report** — the plan, the full numbered trace with token totals, and
+   an 8-point self-check after every solve.
 
-## Web interface
+## Sample pack result
 
-```bash
-npm install
-npm run dev   # http://localhost:3000
-```
+112 families · 560 people · 1,680 kg of ration at Rs 260/kg ·
+Rs 974,800 total (food 436,800 · bedding 280,000 · medical 196,000 ·
+transport 62,000) · 8/8 self-checks pass · ≈ 9,000 tokens in about
+40 seconds. A ration-rate update to Rs 280 re-plans with exactly
+1 model call.
 
-Three views — **Plan** (one card per area with the key numbers),
-**Trace** (every numbered model call with tokens), and **Messages**
-(every message flagged used / stale / rejected / irrelevant, with the
-reason). The CLI refreshes the data under `public/data/` on every run.
+## Repository layout
 
-## Files
+- `relief-system/` — the engine: `run.py` (the one command), `extract.py`
+  (reading), `plan.py` (planning + validation), `model.py` (Groq client),
+  the sample pack, practice updates and adversarial tests.
+- `src/app/` — the website: landing (`page.tsx`), assessment (`run/`),
+  about (`about/`), themed 404.
+- `api/run.py` — the same engine as a server endpoint for the website.
+- `public/data/` — the latest run's `plan.json`, `trace.txt`,
+  `messages.json`, which the landing page displays.
+- `Flood_Relief_Planner_HackSphere2026.pptx` — the presentation
+  (frontend theme, Morph transitions, charts and screenshots inside).
+- `brain/` — the project brain: PRD, architecture, design system and
+  decision records.
 
-- `relief-system/run.py` — the one command (entry point)
-- `relief-system/extract.py` — message reading (the only model calls)
-- `relief-system/plan.py` — planning, resolution and validation (no AI)
-- `relief-system/model.py` — Groq client; token counts from the API
-- `relief-system/sample_pack.txt` — the sample pack from the brief (data)
-- `relief-system/practice_update_rate.txt`, `practice_wrong.txt` — the
-  brief's two practice messages, for testing updates
-- `brain/` — problem, architecture, decisions and judge Q&A notes
+## License
 
-## Practice runs
-
-```bash
-python relief-system/run.py relief-system/sample_pack.txt
-python relief-system/run.py relief-system/practice_update_rate.txt   # rate change: food + budget re-planned, 1 call
-python relief-system/run.py relief-system/practice_wrong.txt          # one-truck claim: rejected, capacity rule stated
-```
+MIT
