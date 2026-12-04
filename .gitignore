@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# relief system runtime
+relief-system/state.json
+relief-system/.env
+relief-system/__pycache__/
