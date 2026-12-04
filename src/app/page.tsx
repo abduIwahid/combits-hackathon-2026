@@ -208,8 +208,8 @@ export default function Home() {
                           <div key={i} className="text-center">
                             <svg width="92" height="92" viewBox="0 0 92 92">
                               <circle cx="46" cy="46" r="34" fill="none" stroke="rgba(107,83,32,.18)" strokeWidth="10" />
-                              <circle cx="46" cy="46" r="34" fill="none" stroke="#8c6d1f" strokeWidth="10" strokeLinecap="round"
-                                strokeDasharray={`${frac * C} ${C}`} transform="rotate(-90 46 46)" />
+                              <circle cx="46" cy="46" r="34" fill="none" stroke="#8c6d1f" strokeWidth="10" strokeLinecap="round" className="donut-arc"
+                                style={{ strokeDasharray: `${frac * C} ${C}`, ["--dash" as any]: `${frac * C} ${C}`, animationDelay: `${i * 160}ms` }} transform="rotate(-90 46 46)" />
                               <text x="46" y="51" textAnchor="middle" fontFamily="Georgia,serif" fontSize="16" fill="#4a3410">{Math.round(frac * 100)}%</text>
                             </svg>
                             <p className="mt-1 max-w-[110px] text-[0.85rem] italic leading-tight text-faint">{p.areas.join(" / ")} spent</p>
@@ -235,7 +235,7 @@ export default function Home() {
                       {Array.from({ length: plan.food.days }, (_, d) => (
                         <div key={d} className="flex flex-1 flex-col items-center gap-1.5">
                           <span className="text-[0.8rem] font-bold">{Math.round(kgPerDay * (d + 1)).toLocaleString()}</span>
-                          <div className="w-full" style={{ height: `${((d + 1) / plan.food.days) * 74}px`, background: "repeating-linear-gradient(180deg,#8c6d1f 0 6px,#c9a227 6px 12px)" }} />
+                          <div className="day-col w-full" style={{ height: `${((d + 1) / plan.food.days) * 74}px`, background: "repeating-linear-gradient(180deg,#8c6d1f 0 6px,#c9a227 6px 12px)", animationDelay: `${d * 130}ms` }} />
                           <span className="text-[0.8rem] italic text-faint">Day {d + 1}</span>
                         </div>
                       ))}
