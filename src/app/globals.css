@@ -1,29 +1,116 @@
 @import "tailwindcss";
 
 @theme {
-  /* Aurora design tokens (ThemeWagon Aurora styleguide, Wadi's standing reference) */
-  --color-accent: #3385f0;
-  --color-accent-dark: #2271d8;
-  --color-ink: #1b2124;
-  --color-muted: #4d595e;
-  --color-faint: #849198;
-  --color-line: #e5e7eb;
-  --color-soft: #f6f8fa;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Harry Potter theme tokens — Gryffindor red night, parchment, gold */
+  --color-ink: #2a2118;
+  --color-muted: #4a3b28;
+  --color-faint: #6b5320;
+  --color-line: rgba(122, 94, 32, 0.45);
+  --color-soft: rgba(255, 248, 220, 0.45);
+  --color-accent: #8c6d1f;
+  --color-accent-dark: #4a3410;
+  --color-gold: #c9a227;
+  --color-goldbright: #e9c766;
+  --color-night: #160505;
+  --color-howler: #8e2323;
+  --font-sans: var(--font-garamond), Georgia, serif;
 }
 
 body {
-  background: #ffffff;
+  background: #160505;
   color: var(--color-ink);
-  font-family: var(--font-sans);
-  font-size: 14px;
+  font-family: var(--font-garamond), Georgia, serif;
+  font-size: 16px;
   line-height: 1.6;
 }
 
-/* Aurora card: white, 1px border, 8px radius, whisper shadow */
-.aurora-card {
-  background: #ffffff;
-  border: 1px solid var(--color-line);
-  border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(27, 33, 36, 0.03), 0 4px 12px rgba(27, 33, 36, 0.04);
+.fell { font-family: var(--font-fell), Georgia, serif; }
+.fell-sc { font-family: var(--font-fellsc), Georgia, serif; font-weight: 400; }
+
+/* deep Gryffindor-red night (replaces the old indigo) */
+.night-bg {
+  background:
+    radial-gradient(60% 42% at 50% -6%, rgba(158, 42, 32, 0.52) 0%, transparent 70%),
+    radial-gradient(38% 30% at 88% 12%, rgba(201, 162, 39, 0.12) 0%, transparent 70%),
+    linear-gradient(180deg, #150404 0%, #27090a 62%, #33100b 100%);
+}
+
+/* aged parchment that breathes with the page */
+.parchment-bg {
+  background:
+    radial-gradient(55% 20% at 10% 0%, rgba(160, 120, 50, 0.14), transparent 65%),
+    radial-gradient(50% 22% at 92% 100%, rgba(140, 100, 40, 0.13), transparent 65%),
+    radial-gradient(24% 12% at 68% 34%, rgba(120, 85, 30, 0.07), transparent 70%),
+    linear-gradient(163deg, #f2e7c6, #efe3c0 42%, #e9d9ae 100%);
+}
+
+.goldline {
+  background: linear-gradient(100deg, #8c6d1f, #e9c766 30%, #fff0b8 50%, #e9c766 70%, #8c6d1f);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 6s linear infinite;
+}
+@keyframes shine { to { background-position: 220% 0; } }
+
+.hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(122, 94, 32, 0.55) 18%, rgba(122, 94, 32, 0.55) 82%, transparent);
+}
+
+/* open panel — no fixed box: a whisper of parchment light + hairline border */
+.hp-panel {
+  background: rgba(255, 248, 220, 0.4);
+  border: 1px solid rgba(122, 94, 32, 0.4);
+  box-shadow: 0 10px 24px rgba(42, 26, 4, 0.10);
+}
+
+/* floating candles */
+.candle { position: absolute; width: 12px; pointer-events: none; animation: sway 3.4s ease-in-out infinite alternate; }
+.candle .flame {
+  width: 9px; height: 14px; margin: 0 auto;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(circle at 50% 78%, #fff3b0 0%, #ffc93c 45%, #ff8a00 78%, rgba(255, 120, 0, 0) 100%);
+  transform-origin: 50% 90%;
+  animation: flick 0.28s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 8px rgba(255, 180, 60, 0.85));
+}
+.candle .stick { width: 7px; height: 24px; margin: 1px auto 0; background: linear-gradient(180deg, #f7efda, #d9c9a3); border-radius: 2px; }
+@keyframes flick { from { transform: scale(1) rotate(-2.4deg); } to { transform: scale(1.1, 1.22) rotate(2.6deg); } }
+@keyframes sway { from { transform: translateY(0) rotate(-1.6deg); } to { transform: translateY(-9px) rotate(1.8deg); } }
+
+/* the golden snitch — spring physics driven from JS */
+#snitch { position: fixed; left: 0; top: 0; width: 46px; height: 34px; z-index: 90; pointer-events: none; will-change: transform; }
+#snitch .ball {
+  position: absolute; left: 50%; top: 50%; width: 17px; height: 17px; transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff3b0, #e9c766 45%, #9a7b24 100%);
+  box-shadow: 0 0 14px rgba(233, 199, 102, 0.75);
+}
+#snitch .wing {
+  position: absolute; top: 2px; width: 20px; height: 11px;
+  background: linear-gradient(180deg, rgba(255, 246, 216, 0.95), rgba(201, 162, 39, 0.25));
+  border: 1px solid rgba(201, 162, 39, 0.6); border-radius: 100% 6px 100% 6px;
+  animation: flap 0.16s ease-in-out infinite alternate;
+}
+#snitch .wing.l { left: -13px; transform-origin: 90% 90%; }
+#snitch .wing.r { right: -13px; transform: scaleX(-1); transform-origin: 10% 90%; }
+@keyframes flap { from { rotate: -16deg; } to { rotate: 22deg; } }
+
+/* capacity bars — striped gold, grow on load */
+.hp-bar { height: 10px; background: rgba(107, 83, 32, 0.16); overflow: hidden; }
+.hp-bar > div {
+  height: 100%;
+  background: repeating-linear-gradient(90deg, #8c6d1f 0 7px, #c9a227 7px 14px);
+  animation: grow 1.2s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+@keyframes grow { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } }
+
+/* gentle rise-in for sections */
+.rise { animation: rise 0.8s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

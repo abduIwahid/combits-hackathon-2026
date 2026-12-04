@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Msg = {
   no: number; text: string; status: string; reason?: string | null;
@@ -8,11 +8,11 @@ type Msg = {
 };
 
 const STATUS_STYLE: Record<string, string> = {
-  used: "bg-[#e8f2fe] text-[#2271d8]",
-  stale: "bg-amber-100 text-amber-800",
-  rejected: "bg-red-100 text-red-700",
-  irrelevant: "bg-slate-100 text-slate-500",
-  error: "bg-red-200 text-red-800",
+  used: "bg-[#3e6b4f] text-[#f2e7c6]",
+  stale: "bg-[#8a6d2f] text-[#fff6d8]",
+  rejected: "bg-[#8e2323] text-[#f7e9be]",
+  irrelevant: "bg-[#6b6257] text-[#f2e7c6]",
+  error: "bg-[#8e2323] text-[#f7e9be]",
 };
 
 function rs(n: number) {
@@ -20,10 +20,57 @@ function rs(n: number) {
 }
 
 const NAV = [
-  { id: "plan", label: "Plan", icon: "M4 5h16M4 12h16M4 19h10" },
-  { id: "trace", label: "Trace", icon: "M8 6l-5 6 5 6M16 6l5 6-5 6" },
-  { id: "messages", label: "Messages", icon: "M4 6h16v10H8l-4 4z" },
+  { id: "plan", label: "I. The Plan" },
+  { id: "trace", label: "II. The Trace" },
+  { id: "messages", label: "III. Owl Post" },
 ] as const;
+
+function Snitch() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const st = { x: innerWidth * 0.72, y: 150, vx: 0, vy: 0, tx: innerWidth * 0.72, ty: 150, idle: 0 };
+    const onMove = (e: PointerEvent) => { st.tx = e.clientX; st.ty = e.clientY - 52; st.idle = 0; };
+    addEventListener("pointermove", onMove, { passive: true });
+    let raf = 0; let last = performance.now();
+    const tick = (t: number) => {
+      const dt = Math.min((t - last) / 16.7, 3); last = t;
+      st.idle += dt;
+      if (st.idle > 280) {
+        st.tx = innerWidth * (0.5 + Math.sin(t * 0.00021) * 0.36);
+        st.ty = innerHeight * (0.3 + Math.cos(t * 0.00031) * 0.16);
+      }
+      const k = 0.045 * dt, damp = Math.pow(0.86, dt);
+      st.vx = (st.vx + (st.tx - st.x) * k) * damp;
+      st.vy = (st.vy + (st.ty - st.y) * k) * damp;
+      st.x += st.vx * dt; st.y += st.vy * dt;
+      const bank = Math.max(-24, Math.min(24, st.vx * 1.1));
+      el.style.transform = `translate(${st.x - 23}px, ${st.y - 17 + Math.sin(t * 0.006) * 3}px) rotate(${bank}deg)`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); removeEventListener("pointermove", onMove); };
+  }, []);
+  return (
+    <div id="snitch" ref={ref} aria-hidden="true">
+      <span className="wing l" /><span className="ball" /><span className="wing r" />
+    </div>
+  );
+}
+
+function Candles() {
+  const spots: Array<[string, string]> = [["6%", "18%"], ["13%", "52%"], ["86%", "16%"], ["92%", "48%"], ["46%", "8%"]];
+  return (
+    <>
+      {spots.map(([l, t], i) => (
+        <div key={i} className="candle" style={{ left: l, top: t, animationDelay: `${i * 0.55}s` }}>
+          <div className="flame" /><div className="stick" />
+        </div>
+      ))}
+    </>
+  );
+}
 
 export default function Home() {
   const [tab, setTab] = useState<(typeof NAV)[number]["id"]>("plan");
@@ -43,229 +90,278 @@ export default function Home() {
   const messages: Msg[] = data?.messages || [];
   const s = plan?.summary;
   const tokenTotal = (trace.match(/TOTAL TOKENS \(full run\): (\d+)/) || [])[1];
+  const rejected = messages.filter((m) => m.status === "rejected");
 
   return (
-    <main className="min-h-screen bg-white text-ink">
-      <div className="mx-auto flex max-w-[1200px] flex-col md:min-h-screen md:flex-row">
-        {/* Sidebar */}
-        <aside className="border-b border-line md:sticky md:top-0 md:flex md:h-screen md:w-60 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
-          <div className="flex items-center gap-2 px-5 pb-2 pt-5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round">
-                <path d="M12 21c-4-3.5-8-6.6-8-11a8 8 0 0 1 16 0c0 4.4-4 7.5-8 11z" />
-                <path d="M12 7v6M9 10h6" />
-              </svg>
-            </span>
+    <main className="min-h-screen">
+      <Snitch />
+
+      {/* ---------- night header ---------- */}
+      <header className="night-bg relative overflow-hidden">
+        <Candles />
+        <nav className="relative z-10 mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-[clamp(1rem,4vw,2.5rem)] py-4">
+          <div className="flex items-center gap-3">
+            <svg width="38" height="38" viewBox="0 0 48 48" className="shrink-0" aria-hidden="true">
+              <circle cx="24" cy="24" r="22" fill="#7a1f1f" />
+              <circle cx="24" cy="24" r="17.5" fill="none" stroke="#e9c766" strokeDasharray="3 3" />
+              <text x="24" y="31" textAnchor="middle" fontFamily="Georgia,serif" fontSize="16" fill="#f2e7c6">R</text>
+            </svg>
             <div className="leading-tight">
-              <div className="text-[15px] font-bold">relief planner</div>
-              <div className="text-[11px] font-semibold text-faint">HackSphere 2026</div>
+              <div className="fell-sc text-[19px] tracking-wide text-goldbright">Flood Relief Planner</div>
+              <div className="text-[13px] italic text-[#b9a87f]">reads the messages · plans in plain code</div>
             </div>
           </div>
-          <nav className="flex gap-1 px-3 pb-4 md:mt-4 md:flex-col">
+          <div className="flex flex-wrap gap-x-2 gap-y-1">
             {NAV.map((n) => (
               <button key={n.id} onClick={() => setTab(n.id)}
-                className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-semibold transition ${
-                  tab === n.id ? "bg-[#e8f2fe] text-accent-dark" : "text-muted hover:bg-soft"}`}>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d={n.icon} />
-                </svg>
+                className={`fell-sc rounded-sm px-3.5 py-1.5 text-[15.5px] tracking-wide transition ${
+                  tab === n.id ? "bg-[#c9a227] text-[#241a05]" : "text-[#efe3c0] hover:text-goldbright"}`}>
                 {n.label}
-                {n.id === "messages" && messages.length > 0 && (
-                  <span className="ml-auto rounded-full bg-soft px-2 py-0.5 text-[11px] font-bold text-muted ring-1 ring-line">{messages.length}</span>
-                )}
+                {n.id === "messages" && messages.length > 0 && <span className="ml-1.5 text-[13px] italic">({messages.length})</span>}
               </button>
             ))}
-          </nav>
-          {tokenTotal && (
-            <div className="mx-3 mb-4 mt-auto hidden rounded-lg bg-soft p-3 md:block">
-              <div className="text-[11px] font-bold uppercase tracking-wide text-faint">Full run tokens</div>
-              <div className="text-lg font-bold text-accent-dark">{Number(tokenTotal).toLocaleString()}</div>
-              <div className="text-[11px] font-medium text-muted">Model reads. Code plans.</div>
+          </div>
+        </nav>
+
+        <div className="relative z-10 mx-auto max-w-[880px] px-5 pb-[clamp(1.8rem,5vh,3rem)] pt-[clamp(1.4rem,4vh,2.4rem)] text-center">
+          <p className="fell text-[clamp(0.82rem,1.5vw,0.95rem)] italic tracking-[0.14em] text-[#d8c48d]">
+            {tab === "plan" ? "TWELVE MESSAGES · FIVE DAYS · THREE CAMPS" : tab === "trace" ? "EVERY CALL, NUMBERED AND COUNTED" : "THE PACK, AS IT ARRIVED"}
+          </p>
+          <h1 className="fell-sc mt-2 text-[clamp(2.4rem,6.5vw,4rem)] leading-none text-[#efe3c0]" style={{ textShadow: "0 3px 0 rgba(0,0,0,.35)" }}>
+            {tab === "plan" && <>The Relief <span className="goldline">Plan</span></>}
+            {tab === "trace" && <>The <span className="goldline">Trace</span></>}
+            {tab === "messages" && <>Owl <span className="goldline">Post</span></>}
+          </h1>
+          <p className="mx-auto mt-3 max-w-[620px] text-[clamp(1rem,1.6vw,1.15rem)] italic leading-relaxed text-[#cbbd93]">
+            {tab === "plan" && "Every figure below is traced to the message it came from. The model only reads — the planning, the arithmetic and the refusals are plain code."}
+            {tab === "trace" && "Nothing the model does is hidden. Each call is printed with its number, its one job, what went in, what came out, and what it cost."}
+            {tab === "messages" && "Every message in the pack, flagged with what the system did with it — the stale, the conflicting and the irrelevant among them."}
+          </p>
+
+          {s && tab === "plan" && (
+            <div className="mt-[clamp(1.6rem,4vh,2.6rem)] flex flex-wrap items-stretch justify-center gap-y-4">
+              {[
+                [`${Math.round(s.total_kg).toLocaleString()} kg`, "of rations, all days"],
+                [rs(s.total_cost), "total plan cost"],
+                [`${s.families} families`, `${s.people} people · ${s.days} days`],
+                [`${plan.shelter.total_capacity} places`, `${plan.shelter.unplaced} unplaced`],
+                ...(tokenTotal ? [[Number(tokenTotal).toLocaleString(), "tokens, counted openly"]] : []),
+              ].map(([v, sub], i, arr) => (
+                <div key={sub} className="flex items-stretch">
+                  <div className="px-[clamp(0.8rem,2.4vw,1.8rem)] text-center">
+                    <div className="fell-sc text-[clamp(1.4rem,3vw,2.1rem)] leading-none text-[#efe3c0]">{v}</div>
+                    <div className="mt-1 text-[13px] italic text-[#afa077]">{sub}</div>
+                  </div>
+                  {i < arr.length - 1 && <div className="hidden w-px bg-[rgba(201,162,39,.35)] sm:block" />}
+                </div>
+              ))}
             </div>
           )}
-        </aside>
+        </div>
+      </header>
 
-        {/* Content */}
-        <div className="min-w-0 flex-1 px-5 py-6 md:px-8">
-          <header className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h1 className="text-2xl font-bold leading-tight md:text-[32px]">
-                {tab === "plan" ? "Relief plan" : tab === "trace" ? "Model call trace" : "Messages"}
-              </h1>
-              <p className="mt-1 text-sm text-muted">
-                {tab === "plan" && "Five-day flood relief operation, planned from the message pack."}
-                {tab === "trace" && "Every model call, numbered, with the model's own token counts."}
-                {tab === "messages" && "Every message in the pack, flagged with what the system did with it."}
-              </p>
-            </div>
-            {s && tab === "plan" && (
-              <span className="rounded-full bg-[#e8f2fe] px-3 py-1 text-xs font-bold text-accent-dark">
-                {s.families} families · {s.people} people · {s.days} days
-              </span>
-            )}
-          </header>
-
-          {error && <div className="aurora-card mt-6 p-4 text-sm font-semibold text-muted">{error}</div>}
+      {/* ---------- parchment body ---------- */}
+      <div className="parchment-bg">
+        <div className="mx-auto max-w-[1120px] px-[clamp(1.1rem,4vw,2.5rem)] py-[clamp(2rem,5vw,3.6rem)]">
+          {error && <div className="hp-panel rise p-4 italic text-muted">{error}</div>}
 
           {plan && tab === "plan" && (
             <>
-              <section className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-                {[
-                  ["Ration needed", `${Math.round(s.total_kg).toLocaleString()} kg`, "for all families, all days"],
-                  ["Total plan cost", rs(s.total_cost), "across all donor pools"],
-                  ["Camp capacity", `${plan.shelter.total_capacity} people`, `${plan.shelter.unplaced} unplaced`],
-                  ["Volunteer shifts", plan.shifts.volunteers ? `${plan.shifts.available_per_day}/day` : "—", plan.shifts.feasible ? "requirement met" : "shortfall reported"],
-                ].map(([k, v, sub]) => (
-                  <div key={k} className="aurora-card p-4">
-                    <div className="text-[11px] font-bold uppercase tracking-wide text-faint">{k}</div>
-                    <div className="mt-1 text-[22px] font-bold leading-none">{v}</div>
-                    <div className="mt-1.5 text-xs font-medium text-muted">{sub}</div>
-                  </div>
-                ))}
-              </section>
-
-              <section className="mt-4 grid gap-4 lg:grid-cols-2">
-                <div className="aurora-card p-4">
-                  <h2 className="text-base font-bold">Shelter</h2>
-                  <p className="mt-0.5 text-xs font-medium text-muted">Women-and-children section kept separate in every camp ({plan.shelter.women_children_pct}%)</p>
+              {/* Shelter */}
+              <section className="rise">
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">The Map — Shelter</h2>
+                  <p className="italic text-faint">women-and-children section kept separate in every camp ({plan.shelter.women_children_pct}%)</p>
+                </div>
+                <div className="mt-6 space-y-6">
                   {plan.shelter.camps.map((c: any) => (
-                    <div key={c.name} className="mt-4">
-                      <div className="flex items-baseline justify-between text-sm">
-                        <span className="font-semibold">{c.name}</span>
-                        <span className="font-bold">{c.allocated}<span className="font-medium text-faint"> / {c.capacity}</span></span>
+                    <div key={c.name}>
+                      <div className="flex flex-wrap justify-between gap-2 text-[1.05rem]">
+                        <span className="fell">{c.name}</span>
+                        <span><strong>{c.allocated}</strong><span className="text-faint"> / {c.capacity}</span></span>
                       </div>
-                      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-soft">
-                        <div className="h-full rounded-full bg-accent" style={{ width: `${(c.allocated / c.capacity) * 100}%` }} />
-                      </div>
-                      <div className="mt-1 text-xs text-muted">Women-and-children: {c.women_children_section} · source msg {c.source_msg}</div>
+                      <div className="hp-bar mt-2"><div style={{ width: `${(c.allocated / c.capacity) * 100}%` }} /></div>
+                      <p className="mt-1.5 text-[0.93rem] italic text-faint">Women &amp; children section: {c.women_children_section} · source msg {c.source_msg}</p>
                     </div>
                   ))}
                 </div>
+              </section>
 
-                <div className="aurora-card p-4">
-                  <h2 className="text-base font-bold">Food</h2>
-                  <p className="mt-2 text-sm">
+              <div className="hairline my-[clamp(2rem,5vw,3.4rem)]" />
+
+              {/* Food + Medical */}
+              <section className="rise grid gap-x-12 gap-y-10 lg:grid-cols-2">
+                <div>
+                  <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">The Larder — Food</h2>
+                  <p className="mt-3 text-[1.06rem] leading-relaxed">
                     {plan.food.kg_per_family_day} kg per family per day × {plan.food.families} families × {plan.food.days} days
                     = <strong>{Math.round(plan.food.total_kg).toLocaleString()} kg</strong>
                   </p>
-                  <p className="mt-1 text-sm text-muted">Rate {rs(plan.food.rate)}/kg (msg {plan.food.rate_source_msg})</p>
-                  <p className="mt-1 text-sm">Cost <strong>{rs(plan.food.cost)}</strong>, charged to the food pool only</p>
-                  <h2 className="mt-5 text-base font-bold">Medical</h2>
-                  <p className="mt-2 text-sm">Medicine packs: {plan.medical.people} people × {rs(plan.medical.pack_cost)} = <strong>{rs(plan.medical.cost)}</strong></p>
+                  <p className="mt-1.5 italic text-faint">Rate {rs(plan.food.rate)}/kg (msg {plan.food.rate_source_msg})</p>
+                  <p className="mt-1.5 text-[1.06rem]">Cost <strong>{rs(plan.food.cost)}</strong>, charged to the food pool only</p>
+                </div>
+                <div>
+                  <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">The Hospital Wing</h2>
+                  <p className="mt-3 text-[1.06rem] leading-relaxed">Medicine packs: {plan.medical.people} people × {rs(plan.medical.pack_cost)} = <strong>{rs(plan.medical.cost)}</strong></p>
                   {plan.medical.staff.map((st: any, i: number) => (
-                    <p key={i} className="mt-1 text-sm text-muted">{st.name || st.role}: at the camps until {st.until} daily (msg {st.source_msg})</p>
+                    <p key={i} className="mt-1.5 italic text-faint">{st.name || st.role}: at the camps until {st.until} daily (msg {st.source_msg})</p>
                   ))}
                   {plan.medical.cold_chain_items?.length > 0 && (
-                    <p className="mt-1 text-sm text-muted">Cold chain ({plan.medical.cold_chain_items.join(", ")}): generator vehicle only</p>
+                    <p className="mt-1.5 italic text-faint">Cold chain ({plan.medical.cold_chain_items.join(", ")}): generator vehicle only</p>
                   )}
                 </div>
+              </section>
 
-                <div className="aurora-card p-4">
-                  <h2 className="text-base font-bold">Transport</h2>
+              <div className="hairline my-[clamp(2rem,5vw,3.4rem)]" />
+
+              {/* Transport */}
+              <section className="rise">
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">Journeys — Transport</h2>
+                  <p className="italic text-faint">every load weighed against its vehicle</p>
+                </div>
+                <div className="mt-4 text-[1.05rem]">
                   {plan.transport.legs.map((l: any, i: number) => (
-                    <div key={i} className="mt-3 flex items-start justify-between gap-3 text-sm">
-                      <div>
-                        <span className="font-semibold">{l.camp}</span>
-                        <span className="text-muted"> — {Math.round(l.kg).toLocaleString()} kg by {l.vehicle}, {l.trips} trip(s)</span>
-                        {l.restricted && <span className="ml-2 whitespace-nowrap rounded bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">road-restricted</span>}
-                      </div>
-                      <span className="shrink-0 font-bold whitespace-nowrap">{rs(l.cost)}</span>
+                    <div key={i} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-dashed border-line py-3">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="fell">{l.camp}</span>
+                        <span className="text-muted">— {Math.round(l.kg).toLocaleString()} kg by {l.vehicle}, {l.trips} trip(s)</span>
+                        {l.restricted && <span className="fell-sc rounded-sm bg-howler px-2 py-0.5 text-[12px] tracking-wide text-[#f7e9be]">road-restricted</span>}
+                      </span>
+                      <span className="shrink-0 font-bold">{rs(l.cost)}</span>
                     </div>
                   ))}
                   {plan.transport.medicine_trips.map((l: any, i: number) => (
-                    <div key={"m" + i} className="mt-2 flex justify-between text-sm text-muted">
-                      <span>{l.camp} — medicines by {l.vehicle} (generator, cold box)</span><span className="shrink-0 font-semibold whitespace-nowrap text-ink">{rs(l.cost)}</span>
+                    <div key={"m" + i} className="flex flex-wrap justify-between gap-2 border-b border-dashed border-line py-3 text-muted">
+                      <span>{l.camp} — medicines by {l.vehicle} (generator, cold box)</span>
+                      <span className="shrink-0 font-semibold text-ink">{rs(l.cost)}</span>
                     </div>
                   ))}
-                  <div className="mt-3 flex justify-between border-t border-line pt-3 text-sm font-bold">
+                  <div className="flex justify-between py-3 text-[1.05rem] font-bold">
                     <span>Transport total</span><span>{rs(plan.transport.cost)}</span>
                   </div>
                 </div>
+              </section>
 
-                <div className="aurora-card p-4">
-                  <h2 className="text-base font-bold">Budget</h2>
-                  <p className="mt-0.5 text-xs font-medium text-muted">Donor pools never mix; each cost is charged only to its own pool</p>
+              <div className="hairline my-[clamp(2rem,5vw,3.4rem)]" />
+
+              {/* Budget — the vaults */}
+              <section className="rise">
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">Gringotts — The Vaults</h2>
+                  <p className="italic text-faint">donor pools never mix; each cost is charged only to its own pool</p>
+                </div>
+                <div className="mt-7 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
                   {plan.budget.pools.map((p: any, i: number) => (
-                    <div key={i} className="mt-4">
-                      <div className="flex justify-between text-sm">
-                        <span className="font-semibold capitalize">{p.areas.join(" / ")} pool <span className="font-medium text-faint">(msg {p.source_msg})</span></span>
-                        <span className="font-bold">{rs(p.amount)}</span>
+                    <div key={i} className="lg:border-l lg:border-line lg:pl-8 lg:first:border-0 lg:first:pl-0">
+                      <h3 className="fell-sc text-[1.25rem] capitalize text-accent-dark">{p.areas.join(" / ")} pool</h3>
+                      <p className="italic text-[0.9rem] text-faint">msg {p.source_msg} · {rs(p.amount)}</p>
+                      <div className="hp-bar mt-3">
+                        <div style={{ width: `${Math.max(0, Math.min(100, ((p.amount - p.remaining) / p.amount) * 100))}%` }} />
                       </div>
                       {p.charges.map((ch: any, j: number) => (
-                        <div key={j} className="mt-1 flex justify-between text-sm text-muted"><span>{ch.label}</span><span>− {rs(ch.amount)}</span></div>
+                        <div key={j} className="mt-2 flex justify-between text-[0.98rem] text-muted"><span>{ch.label}</span><span>− {rs(ch.amount)}</span></div>
                       ))}
-                      <div className={`mt-1 flex justify-between text-sm font-bold ${p.remaining < 0 ? "text-red-600" : "text-accent-dark"}`}>
+                      <div className={`mt-2 flex justify-between text-[1.02rem] font-bold ${p.remaining < 0 ? "text-howler" : "text-accent-dark"}`}>
                         <span>Remaining</span><span>{rs(p.remaining)}</span>
                       </div>
                     </div>
                   ))}
                 </div>
+              </section>
 
-                <div className="aurora-card p-4 lg:col-span-2">
-                  <h2 className="text-base font-bold">Volunteer shifts</h2>
+              <div className="hairline my-[clamp(2rem,5vw,3.4rem)]" />
+
+              {/* Shifts + decisions */}
+              <section className="rise grid gap-x-12 gap-y-10 lg:grid-cols-2">
+                <div>
+                  <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">Prefect Rota — Shifts</h2>
                   {plan.shifts.volunteers ? (
-                    <p className="mt-2 text-sm">
+                    <p className="mt-3 text-[1.05rem] leading-relaxed">
                       {plan.shifts.volunteers} volunteers · {plan.shifts.shifts_per_day} shifts a day of {plan.shifts.shift_hours}h · camps open {plan.shifts.open}–{plan.shifts.close} ·
                       needed {plan.shifts.needed_per_day} shifts/day, available {plan.shifts.available_per_day} →{" "}
-                      <strong className={plan.shifts.feasible ? "text-accent-dark" : "text-red-600"}>{plan.shifts.feasible ? "FEASIBLE" : "SHORTFALL"}</strong>
+                      <strong className={plan.shifts.feasible ? "text-[#3e6b4f]" : "text-howler"}>{plan.shifts.feasible ? "FEASIBLE" : "SHORTFALL"}</strong>
                     </p>
-                  ) : <p className="mt-2 text-sm text-muted">No volunteer message yet.</p>}
+                  ) : <p className="mt-3 italic text-muted">No volunteer message yet.</p>}
                   {(plan.shifts.doctor || []).map((d: any, i: number) => (
-                    <p key={i} className="mt-1 text-sm text-muted">Doctor cover: {d.name} until {d.until} daily (msg {d.source_msg}); after that, volunteer-only cover.</p>
+                    <p key={i} className="mt-1.5 italic text-faint">Doctor cover: {d.name} until {d.until} daily (msg {d.source_msg}); after that, volunteer-only cover.</p>
                   ))}
-                  <h3 className="mt-5 text-base font-bold">Decisions and reasons</h3>
-                  <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-muted">
+                </div>
+                <div>
+                  <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">Decisions &amp; Reasons</h2>
+                  <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-[1.02rem] text-muted">
                     {plan.decisions.map((d: string, i: number) => <li key={i}>{d}</li>)}
                   </ol>
                 </div>
+              </section>
 
-                <div className="aurora-card p-4">
-                  <h2 className="text-base font-bold">Self-check</h2>
-                  <p className="mt-0.5 text-xs font-medium text-muted">The plan re-verified by code after every run and update</p>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {(plan.checks || []).map((ch: any, i: number) => (
-                      <div key={i} className="flex items-start gap-2 text-sm">
-                        <span className={`mt-0.5 rounded px-2 py-0.5 text-[11px] font-extrabold ${ch.ok ? "bg-[#e8f2fe] text-accent-dark" : "bg-red-100 text-red-700"}`}>{ch.ok ? "PASS" : "FAIL"}</span>
-                        <span><strong>{ch.label}</strong> <span className="text-muted">— {ch.detail}</span></span>
-                      </div>
+              {/* Howler — rejected claims, from the data */}
+              {rejected.map((m) => (
+                <section key={m.no} className="rise mt-[clamp(2rem,5vw,3.4rem)]" style={{ background: "linear-gradient(120deg,#5e130c,#8e2323 45%,#6e1810)" }}>
+                  <div className="px-[clamp(1.1rem,3vw,2rem)] py-[clamp(1.4rem,3.5vw,2.2rem)] text-[#f7e9be]">
+                    <h2 className="fell-sc text-[clamp(1.5rem,3.2vw,2.1rem)]">The Howler — A Message Refused</h2>
+                    <p className="mt-2 max-w-[760px] text-[1.05rem] leading-relaxed">Message #{m.no} — {m.sender || "unknown sender"}</p>
+                    {m.reason && <p className="mt-1.5 italic text-[#ebc9b0]">{m.reason}</p>}
+                  </div>
+                </section>
+              ))}
+
+              <div className="hairline my-[clamp(2rem,5vw,3.4rem)]" />
+
+              {/* Self-check */}
+              <section className="rise">
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">The Sorting of Checks</h2>
+                  <p className="italic text-faint">the plan re-verified by code after every run and update</p>
+                </div>
+                <div className="mt-6 grid gap-x-12 gap-y-3 md:grid-cols-2">
+                  {(plan.checks || []).map((ch: any, i: number) => (
+                    <div key={i} className="flex items-start gap-3 text-[1.02rem]">
+                      <span className={`fell-sc mt-0.5 shrink-0 rounded-sm px-2 py-0.5 text-[12.5px] tracking-wider ${ch.ok ? "bg-[#3e6b4f] text-[#f2e7c6]" : "bg-howler text-[#f7e9be]"}`}>{ch.ok ? "PASS" : "FAIL"}</span>
+                      <span><strong className="fell font-normal">{ch.label}</strong> <span className="text-muted">— {ch.detail}</span></span>
+                    </div>
+                  ))}
+                </div>
+                {(plan.unapplied || []).length > 0 && (
+                  <div className="mt-7">
+                    <h3 className="fell-sc text-[1.2rem] text-accent-dark">Extracted but not applied — coordinator review</h3>
+                    {plan.unapplied.map((u: any, i: number) => (
+                      <p key={i} className="mt-1.5 italic text-muted">(msg {u.msg}) {u.summary}</p>
                     ))}
                   </div>
-                  {(plan.unapplied || []).length > 0 && (
-                    <div className="mt-3 border-t border-line pt-3">
-                      <h3 className="text-sm font-bold">Extracted but not applied — coordinator review</h3>
-                      {plan.unapplied.map((u: any, i: number) => (
-                        <p key={i} className="mt-1 text-sm text-muted">(msg {u.msg}) {u.summary}</p>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                )}
               </section>
             </>
           )}
 
           {tab === "trace" && (
-            <section className="aurora-card mt-6 p-4">
-              <pre className="max-h-[72vh] overflow-auto whitespace-pre-wrap rounded-lg bg-soft p-4 text-xs leading-relaxed text-ink">{trace || "No trace yet."}</pre>
+            <section className="hp-panel rise p-4 md:p-5">
+              <pre className="max-h-[72vh] overflow-auto whitespace-pre-wrap text-[12.5px] leading-relaxed text-ink">{trace || "No trace yet."}</pre>
             </section>
           )}
 
           {tab === "messages" && (
-            <section className="mt-6 grid gap-4">
-              {messages.map((m) => (
-                <article key={m.no} className="aurora-card p-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold">#{m.no}</span>
-                    <span className="text-sm font-semibold">{m.sender || "Unknown sender"}</span>
-                    <span className="text-xs font-medium text-faint">{m.date || ""}</span>
-                    <span className={`ml-auto rounded-full px-2.5 py-1 text-[11px] font-bold uppercase ${STATUS_STYLE[m.status] || "bg-slate-100"}`}>{m.status}</span>
+            <section className="rise">
+              {messages.map((m, i) => (
+                <article key={m.no} className={`py-5 ${i < messages.length - 1 ? "border-b border-dashed border-line" : ""}`}>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <span className="fell-sc text-[1.1rem] text-accent-dark">#{m.no}</span>
+                    <span className="fell text-[1.05rem]">{m.sender || "Unknown sender"}</span>
+                    <span className="text-[0.9rem] italic text-faint">{m.date || ""}</span>
+                    <span className={`fell-sc ml-auto rounded-sm px-2.5 py-1 text-[12px] uppercase tracking-wider ${STATUS_STYLE[m.status] || "bg-[#6b6257] text-[#f2e7c6]"}`}>{m.status}</span>
                   </div>
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-muted">{m.text}</p>
-                  {m.reason && <p className="mt-2 rounded-lg bg-soft px-3 py-2 text-xs font-semibold text-ink">{m.reason}</p>}
+                  <p className="mt-2 whitespace-pre-wrap leading-relaxed text-muted">{m.text}</p>
+                  {m.reason && <p className="mt-2 border-l-2 border-gold pl-3 text-[0.95rem] italic text-ink">{m.reason}</p>}
                 </article>
               ))}
             </section>
           )}
         </div>
+
+        <footer className="night-bg px-5 py-9 text-center">
+          <p className="fell-sc text-[17px] tracking-wide text-goldbright">Flood Relief Planner</p>
+          <p className="mt-1.5 italic text-[#8e8163]">HackSphere &rsquo;26 · Team AXIONS · the model reads, the code decides.</p>
+        </footer>
       </div>
     </main>
   );
