@@ -319,7 +319,7 @@ def solve(store):
     return plan
 
 
-def validate_claims(store, claims, msg_no):
+def validate_claims(store, claims, msg_no, raw_text=''):
     """Check a message's claims against the facts already accepted.
     Returns (accepted_claims, rejection_reasons)."""
     accepted, reasons = [], []
@@ -334,6 +334,15 @@ def validate_claims(store, claims, msg_no):
             if f["kind"] == "vehicle" and f["type"].lower() == vtype:
                 vehicle = f
         load = claim.get("load_kg")
+        period = claim.get("period_days")
+        if load is None and not period:
+            text = (raw_text or "").lower()
+            if "month" in text:
+                period = 30
+            elif "week" in text:
+                period = 7
+            if period:
+                claim["period_days"] = period
         if load is None and claim.get("period_days"):
             ration = _latest(facts, "ration")
             pop = resolve_population(store, [])

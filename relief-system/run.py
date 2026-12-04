@@ -98,8 +98,9 @@ def ingest(store, blocks, trace_sink):
                 continue
             r["_msg"] = msg_no
             store["rules"].append(r)
+        claims = [_unwrap(dict(c)) for c in parsed.get("claims", [])]
         accepted, reasons = planner.validate_claims(
-            store, parsed.get("claims", []), msg_no)
+            store, claims, msg_no, raw_text=block)
         if reasons:
             record["claim_rejections"] = reasons
             store.setdefault("decision_seed", []).extend(reasons)

@@ -8,13 +8,15 @@ import json
 
 from model import call_model, get_model, ModelError
 
-SYSTEM = """Extract facts from one flood-relief message (English/Roman Urdu) as ONLY JSON:
+SYSTEM = """Extract structured facts from one flood-relief coordination message (English or Roman Urdu). Output ONLY JSON:
 {"sender":str,"date":"YYYY-MM-DD"|null,"category":"info"|"request"|"irrelevant","facts":[],"rules":[],"claims":[]}
-Facts (each an object with "kind" + only known fields):
-camp{name,capacity} population{families,per_family,women_children_pct} operation{days,start,end} ration{kg_per_family_day} price{item:"ration_kg",rate} fund{areas:["food"|"medical"|"shelter"|"transport"],amount,releases:[{date,amount}]} unit_cost{item:"bedding_kit_per_family"|"medicine_pack_per_person",cost} vehicle{type,count,capacity_kg,cost_per_trip,attrs:["generator","cold_box"]} road_rule{camp,allowed_types} cold_chain{items,requires:"generator"} staff{role,name,until:"HH:MM"} volunteers{count,max_hours,open,close,shift_hours,min_per_camp_shift} other{summary}
-Rules: count_resolution{strategy:"higher"|"lower"|"latest"}; funds_separate if money must not move between funds.
-Claims (promises to DO something): transport_load{vehicle_type,load_kg?,period_days?}
-fund.areas MUST list what the money is for. "Rs 900,000"->900000. Year 2026: "14 Nov"->"2026-11-14", "6 pm"->"18:00". No relief content (media/social) -> category "irrelevant", empty lists."""
+Fact kinds (exact "kind" values, only known fields):
+camp{name,capacity} · population{families,per_family,women_children_pct} · operation{days,start,end} · ration{kg_per_family_day} · price{item:"ration_kg",rate} · fund{areas:[],amount,releases:[{date,amount}]} · unit_cost{item:"bedding_kit_per_family"|"medicine_pack_per_person",cost} · vehicle{type,count,capacity_kg,cost_per_trip,attrs:["generator"|"cold_box"]} · road_rule{camp,allowed_types:[]} · cold_chain{items:[],requires:"generator"} · staff{role,name,until:"HH:MM"} · volunteers{count,max_hours,open,close,shift_hours,min_per_camp_shift} · other{summary}
+Rules: count_resolution{strategy:"higher"|"lower"|"latest"} · funds_separate (money must not move between funds)
+Claims (a sender promising to DO something): transport_load{vehicle_type,load_kg (if stated),period_days (if a period like a month is stated, days in it)}
+Every fact MUST be an object with a "kind" field, exactly like: {"kind":"ration","kg_per_family_day":3} and {"kind":"road_rule","camp":"BHU grounds","allowed_types":["pickup"]}. Never use the kind as the object key. fund.areas MUST list the areas the money is for, e.g. ["food"].
+Amounts "Rs 900,000" -> 900000. Year is 2026: "14 Nov" -> "2026-11-14". "6 pm" -> "18:00".
+No relief-planning content (media/social) -> category "irrelevant", empty lists."""
 
 
 def extract_message(text, msg_no, trace):
