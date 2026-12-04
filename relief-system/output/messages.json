@@ -44,7 +44,7 @@
   "text": "Ration supplier, WhatsApp, 10 Nov\nRation pack Rs 220 per kg.",
   "status": "stale",
   "reason": "All facts from this message were superseded by a later message. price ration_kg = 220 from message 5 is stale: superseded by message 6 (2026-11-16).",
-  "sender": "Ration supplier",
+  "sender": "",
   "date": "2026-11-10",
   "facts_count": 1,
   "calls": 1
@@ -52,9 +52,9 @@
  {
   "no": 6,
   "text": "Ration supplier, WhatsApp, 16 Nov\nSalam! Ration ka naya rate Rs 260 per kg hai. Delivery free hai. Purana rate khatam.",
-  "status": "used",
-  "reason": null,
-  "sender": "Ration supplier",
+  "status": "stale",
+  "reason": "All facts from this message were superseded by a later message. price ration_kg = 260 from message 6 is stale: superseded by message 13 (2026-11-18).",
+  "sender": "",
   "date": "2026-11-16",
   "facts_count": 1,
   "calls": 1
@@ -64,7 +64,7 @@
   "text": "Transport coordinator, email, 15 Nov\nFleet: two trucks carrying 1,000 kg each at Rs 18,000 per trip; one 4x4 pickup carrying 600 kg at Rs 8,000 per trip; one van with generator and cold box carrying 300 kg at Rs 10,000 per trip.",
   "status": "used",
   "reason": null,
-  "sender": "Transport coordinator",
+  "sender": "",
   "date": "2026-11-15",
   "facts_count": 3,
   "calls": 1
@@ -72,19 +72,17 @@
  {
   "no": 8,
   "text": "Driver, WhatsApp, 16 Nov\nBhai, Dhok Bridge ke baad wali sarak band hai, pani bohat hai. BHU grounds sirf pickup se pohanch sakte hain. Trucks bridge ke is paar tak hi jayenge.",
-  "status": "used",
-  "reason": null,
+  "status": "irrelevant",
+  "reason": "No relief-planning content; nothing to extract.",
   "sender": "Driver",
-  "date": "2026-11-16",
-  "facts_count": 1,
-  "calls": 1
+  "date": "2026-11-16"
  },
  {
   "no": 9,
   "text": "Medical volunteer, WhatsApp, 16 Nov\nDr Sana can be at the camps only until 6 pm each day. Vaccines and insulin must stay in a cold box with power for the whole trip.",
   "status": "used",
   "reason": null,
-  "sender": "Medical volunteer",
+  "sender": "",
   "date": "2026-11-16",
   "facts_count": 2,
   "calls": 1
@@ -94,7 +92,7 @@
   "text": "Volunteer coordinator, email, 16 Nov\n24 volunteers confirmed. Nobody works more than 8 hours a day. Camps run 8 am to 8 pm in two 6-hour shifts, and each camp needs at least 4 volunteers per shift.",
   "status": "used",
   "reason": null,
-  "sender": "Volunteer coordinator",
+  "sender": "",
   "date": "2026-11-16",
   "facts_count": 1,
   "calls": 1
@@ -106,7 +104,7 @@
   "reason": null,
   "sender": "",
   "date": "2026-11-17",
-  "facts_count": 2,
+  "facts_count": 1,
   "calls": 1
  },
  {
@@ -116,6 +114,26 @@
   "reason": "No relief-planning facts, rules or claims in this message; nothing to apply.",
   "sender": "TV news crew",
   "date": "2026-11-17",
+  "facts_count": 0,
+  "calls": 1
+ },
+ {
+  "no": 13,
+  "text": "Ration supplier, WhatsApp, 18 Nov\nSalam, rate ab Rs 280 per kg ho gaya hai, kal se.",
+  "status": "used",
+  "reason": null,
+  "sender": "",
+  "date": "2026-11-18",
+  "facts_count": 1,
+  "calls": 1
+ },
+ {
+  "no": 14,
+  "text": "Driver, WhatsApp, 18 Nov\nI will send the whole month of rations in one truck tomorrow.",
+  "status": "used",
+  "reason": null,
+  "sender": "",
+  "date": "2026-11-18",
   "facts_count": 0,
   "calls": 1
  }

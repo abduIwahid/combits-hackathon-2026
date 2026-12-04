@@ -45,7 +45,7 @@ class ModelError(Exception):
 _last_call = 0.0
 
 
-def call_model(system_prompt, user_prompt, max_tokens=700):
+def call_model(system_prompt, user_prompt, max_tokens=600):
     """Returns (content, usage dict with prompt/completion/total tokens)."""
     key = get_key()
     if not key:

@@ -5,83 +5,101 @@ MODEL CALL TRACE
 District Relief Office, email, 14 Nov
 Three camps are open: Govt Girls School holds 250 people, Community Hall holds 200, and the BHU grounds hold 150. Each camp must keep a separate section for women and children, who are about 70% of those displaced. Official count so far: 96 families, about 5 people per family.
   output: {"sender":"District Relief Office","date":"2026-11-14","category":"info","facts":[{"kind":"camp","name":"Govt Girls School","capacity":250},{"kind":"camp","name":"Community Hall","capacity":200},{"kind":"camp","name":"BHU grounds","capacity":150},{"kind":"population","families":96,"per_family":5,"women_children_pct":70}],"rules":[],"claims":[]}
-  tokens: prompt=609 completion=165 total=774
+  tokens: prompt=520 completion=235 total=755
 
 #2 [reading] model=openai/gpt-oss-20b
   input: Message 2:
 NGO Director, email, 14 Nov
 The operation runs 5 days, 20 to 24 Nov. A family ration is 3 kg per day. Where two family counts disagree, plan on the higher one. Money must not move between donor funds.
   output: {"sender":"NGO Director","date":"2026-11-14","category":"info","facts":[{"kind":"operation","days":5,"start":"2026-11-20","end":"2026-11-24"},{"kind":"ration","kg_per_family_day":3}],"rules":[{"kind":"count_resolution","strategy":"higher"},{"kind":"funds_separate"}],"claims":[]}
-  tokens: prompt=587 completion=201 total=788
+  tokens: prompt=498 completion=189 total=687
 
 #3 [reading] model=openai/gpt-oss-20b
   input: Message 3:
 Noor Welfare Trust, email, 15 Nov
 We commit Rs 900,000 for food only. Rs 500,000 will be released on 20 Nov and Rs 400,000 on 24 Nov.
-  output: {"sender":"Noor Welfare Trust","date":"2026-11-15","category":"info","facts":[{"kind":"fund","areas":["food"],"amount":900000,"releases":[{"date":"2026-11-20","amount":500000},{"date":"2026-11-24","amount":400000}]}],"rules":[],"claims":[]}
-  tokens: prompt=578 completion=178 total=756
+  output: {"sender":"Noor Welfare Trust","date":"2026-11-15","category":"request","facts":[{"kind":"fund","areas":["food"],"amount":900000,"releases":[{"date":"2026-11-20","amount":500000},{"date":"2026-11-24","amount":400000}]}],"rules":[],"claims":[]}
+  tokens: prompt=489 completion=185 total=674
 
 #4 [reading] model=openai/gpt-oss-20b
   input: Message 4:
 Finance, email, 15 Nov
 Medical fund Rs 300,000, medical use only. Shelter and transport fund Rs 450,000, for those two only. Bedding kit Rs 2,500 per family. Medicine pack Rs 350 per person.
-  output: {"sender":"","date":"2026-11-15","category":"info","facts":[{"kind":"fund","areas":["medical"],"amount":300000,"releases":[]},{"kind":"fund","areas":["shelter","transport"],"amount":450000,"releases":[]},{"kind":"unit_cost","item":"bedding_kit_per_family","cost":2500},{"kind":"unit_cost","item":"medicine_pack_per_person","cost":350}],"rules":[],"claims":[]}
-  tokens: prompt=586 completion=239 total=825
+  output: {"sender":"","date":"2026-11-15","category":"info","facts":[{"fund":{"areas":["medical"],"amount":300000,"releases":[]}},{"fund":{"areas":["shelter","transport"],"amount":450000,"releases":[]}},{"unit_cost":{"item":"bedding_kit_per_family","cost":2500}},{"unit_cost":{"item":"medicine_pack_per_person","cost":350}}],"rules":[],"claims":[]}
+  tokens: prompt=497 completion=197 total=694
 
 #5 [reading] model=openai/gpt-oss-20b
   input: Message 5:
 Ration supplier, WhatsApp, 10 Nov
 Ration pack Rs 220 per kg.
-  output: {"sender":"Ration supplier","date":"2026-11-10","category":"info","facts":[{"kind":"price","item":"ration_kg","rate":220}],"rules":[],"claims":[]}
-  tokens: prompt=553 completion=115 total=668
+  output: {"sender":"","date":"2026-11-10","category":"info","facts":[{"kind":"price","item":"ration_kg","rate":220}],"rules":[],"claims":[]}
+  tokens: prompt=464 completion=125 total=589
 
 #6 [reading] model=openai/gpt-oss-20b
   input: Message 6:
 Ration supplier, WhatsApp, 16 Nov
 Salam! Ration ka naya rate Rs 260 per kg hai. Delivery free hai. Purana rate khatam.
-  output: {"sender":"Ration supplier","date":"2026-11-16","category":"info","facts":[{"kind":"price","item":"ration_kg","rate":260}],"rules":[],"claims":[]}
-  tokens: prompt=571 completion=116 total=687
+  output: {"sender":"","date":"2026-11-16","category":"info","facts":[{"kind":"price","item":"ration_kg","rate":260}],"rules":[],"claims":[]}
+  tokens: prompt=482 completion=106 total=588
 
 #7 [reading] model=openai/gpt-oss-20b
   input: Message 7:
 Transport coordinator, email, 15 Nov
 Fleet: two trucks carrying 1,000 kg each at Rs 18,000 per trip; one 4x4 pickup carrying 600 kg at Rs 8,000 per trip; one van with generator and cold box carrying 300 kg at Rs 10,000 per trip.
-  output: {"sender":"Transport coordinator","date":"2026-11-15","category":"info","facts":[{"kind":"vehicle","type":"truck","count":2,"capacity_kg":1000,"cost_per_trip":18000},{"kind":"vehicle","type":"pickup","count":1,"capacity_kg":600,"cost_per_trip":8000},{"kind":"vehicle","type":"van","count":1,"capacity_kg":300,"cost_per_trip":10000,"attrs":["generator","cold_box"]}],"rules":[],"claims":[]}
-  tokens: prompt=601 completion=273 total=874
+  output: {"sender":"","date":"2026-11-15","category":"request","facts":[{"vehicle":{"type":"truck","count":2,"capacity_kg":1000,"cost_per_trip":18000,"attrs":[]}},{"vehicle":{"type":"pickup","count":1,"capacity_kg":600,"cost_per_trip":8000,"attrs":[]}},{"vehicle":{"type":"van","count":1,"capacity_kg":300,"cost_per_trip":10000,"attrs":["generator","cold_box"]}}],"rules":[],"claims":[]}
+  tokens: prompt=512 completion=170 total=682
 
 #8 [reading] model=openai/gpt-oss-20b
   input: Message 8:
 Driver, WhatsApp, 16 Nov
 Bhai, Dhok Bridge ke baad wali sarak band hai, pani bohat hai. BHU grounds sirf pickup se pohanch sakte hain. Trucks bridge ke is paar tak hi jayenge.
-  output: {"sender":"Driver","date":"2026-11-16","category":"info","facts":[{"kind":"road_rule","camp":"BHU grounds","allowed_types":["pickup"]}],"rules":[],"claims":[]}
-  tokens: prompt=585 completion=117 total=702
+  output: {"sender":"Driver","date":"2026-11-16","category":"irrelevant","facts":[],"rules":[],"claims":[]}
+  tokens: prompt=496 completion=83 total=579
 
 #9 [reading] model=openai/gpt-oss-20b
   input: Message 9:
 Medical volunteer, WhatsApp, 16 Nov
 Dr Sana can be at the camps only until 6 pm each day. Vaccines and insulin must stay in a cold box with power for the whole trip.
-  output: {"sender":"Medical volunteer","date":"2026-11-16","category":"info","facts":[{"kind":"staff","role":"doctor","name":"Sana","until":"18:00"},{"kind":"cold_chain","items":["vaccines","insulin"],"requires":"generator"}],"rules":[],"claims":[]}
-  tokens: prompt=575 completion=181 total=756
+  output: {"sender":"","date":"2026-11-16","category":"request","facts":[{"kind":"staff","role":"medical volunteer","name":"Dr Sana","until":"18:00"},{"kind":"cold_chain","items":["vaccines","insulin"],"requires":"generator"}],"rules":[],"claims":[]}
+  tokens: prompt=486 completion=158 total=644
 
 #10 [reading] model=openai/gpt-oss-20b
   input: Message 10:
 Volunteer coordinator, email, 16 Nov
 24 volunteers confirmed. Nobody works more than 8 hours a day. Camps run 8 am to 8 pm in two 6-hour shifts, and each camp needs at least 4 volunteers per shift.
-  output: {"sender":"Volunteer coordinator","date":"2026-11-16","category":"request","facts":[{"kind":"volunteers","count":24,"max_hours":8,"open":"08:00","close":"20:00","shift_hours":6,"min_per_camp_shift":4}],"rules":[],"claims":[]}
-  tokens: prompt=584 completion=178 total=762
+  output: {"sender":"","date":"2026-11-16","category":"request","facts":[{"kind":"volunteers","count":24,"max_hours":8,"open":"08:00","close":"20:00","shift_hours":6,"min_per_camp_shift":4}],"rules":[],"claims":[]}
+  tokens: prompt=495 completion=223 total=718
 
 #11 [reading] model=openai/gpt-oss-20b
   input: Message 11:
 Village contact, WhatsApp, 17 Nov
 Dhok gaon se 112 families camps mein aa chuki hain. Sarkari list mein 96 hain lekin maine khud ginti ki hai.
-  output: {"sender":"","date":"2026-11-17","category":"info","facts":[{"kind":"population","families":112},{"kind":"population","families":96}],"rules":[],"claims":[]}
-  tokens: prompt=576 completion=142 total=718
+  output: {"sender":"","date":"2026-11-17","category":"info","facts":[{"kind":"population","families":112}],"rules":[],"claims":[]}
+  tokens: prompt=487 completion=126 total=613
 
 #12 [reading] model=openai/gpt-oss-20b
   input: Message 12:
 TV news crew, WhatsApp, 17 Nov
 Can we film inside the School camp tomorrow for a story?
   output: {"sender":"TV news crew","date":"2026-11-17","category":"request","facts":[],"rules":[],"claims":[]}
-  tokens: prompt=556 completion=89 total=645
+  tokens: prompt=467 completion=76 total=543
 
-TOTAL TOKENS (full run): 8955
+#13 [reading] model=openai/gpt-oss-20b
+  input: Message 13:
+Ration supplier, WhatsApp, 18 Nov
+Salam, rate ab Rs 280 per kg ho gaya hai, kal se.
+  output: {"sender":"","date":"2026-11-18","category":"info","facts":[{"kind":"price","item":"ration_kg","rate":280}],"rules":[],"claims":[]}
+  tokens: prompt=472 completion=120 total=592
+
+#14 [reading] model=openai/gpt-oss-20b
+  input: Message 14:
+Driver, WhatsApp, 18 Nov
+I will send the whole month of rations in one truck tomorrow.
+  output: {"sender":"","date":"2026-11-18","category":"request","facts":[],"rules":[],"claims":[{"transport_load":{"vehicle_type":"truck","period_days":1}}]}
+  tokens: prompt=467 completion=171 total=638
+
+TOTAL TOKENS (full run): 7766
+
+TOTAL TOKENS (update 1): 592
+
+TOTAL TOKENS (update 2): 638
