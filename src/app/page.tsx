@@ -536,9 +536,30 @@ export default function Home() {
           )}
         </div>
 
-        <footer className="night-bg px-5 py-9 text-center">
-          <p className="fell-sc text-[17px] tracking-wide text-goldbright">Flood Relief Planner</p>
-          <p className="mt-1.5 italic text-[#8e8163]">HackSphere &rsquo;26 · Team AXIONS · the model reads, the code decides.</p>
+        <footer className="night-bg px-5 py-10 text-center">
+          <div className="mx-auto h-px w-40 bg-gradient-to-r from-transparent via-[#c9a227] to-transparent" />
+          <p className="fell-sc mt-6 text-[19px] tracking-wide text-goldbright">Flood Relief Planner</p>
+          <p className="mt-1.5 italic text-[#b3a37e]">The model only reads. Plain code plans.</p>
+          <nav className="mt-5 flex flex-wrap justify-center gap-2">
+            {NAV.map((n) => (
+              <button key={n.id} onClick={() => { setTab(n.id); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                className="magnetic rounded-full border border-[#c9a227]/40 px-4 py-2 text-[13.5px] tracking-wide text-[#efe3c0] transition hover:border-[#c9a227] hover:text-goldbright">
+                {n.label}
+              </button>
+            ))}
+          </nav>
+          <p className="mt-6 text-[14.5px] leading-relaxed text-[#cfc09a]">
+            Team AXIONS — Abdul Wahid (Team Lead) · Abdul Moiz
+          </p>
+          <p className="mt-1 text-[13.5px] italic text-[#8e8163]">
+            HackSphere &rsquo;26 · GDG On Campus · COMSATS University Islamabad, Attock Campus
+          </p>
+          <p className="mt-4 text-[13.5px] tracking-wide text-[#8e8163]">
+            One command · One page · Every figure traced to its message ·{" "}
+            <a href="https://github.com/abduIwahid/combits-hackathon-2026" target="_blank" rel="noreferrer" className="text-goldbright underline decoration-[#c9a227]/50 underline-offset-4 hover:decoration-[#c9a227]">
+              GitHub
+            </a>
+          </p>
         </footer>
       </div>
     </main>
