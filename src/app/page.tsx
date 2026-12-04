@@ -23,7 +23,6 @@ const NAV = [
   { id: "plan", label: "I. The Plan" },
   { id: "trace", label: "II. The Trace" },
   { id: "messages", label: "III. Owl Post" },
-  { id: "run", label: "IV. Run It Live" },
 ] as const;
 
 function Snitch() {
@@ -79,16 +78,14 @@ export default function Home() {
   const [data, setData] = useState<any>(null);
   const [trace, setTrace] = useState<string>("");
   const [error, setError] = useState<string>("");
-  const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState("");
-  const [runErr, setRunErr] = useState("");
-  const [hasStore, setHasStore] = useState(false);
+  const [live, setLive] = useState(false);
 
-  useEffect(() => {
-    try {
-      setHasStore(!!localStorage.getItem("relief_store"));
-    } catch {}
-  }, []);
+  function backToSample() {
+    try { localStorage.removeItem("relief_result"); } catch {}
+    setLive(false);
+    fetch("/data/plan.json").then((r) => r.json()).then(setData).catch(() => {});
+    fetch("/data/trace.txt").then((r) => r.text()).then(setTrace).catch(() => {});
+  }
 
   useEffect(() => {
     const els = Array.from(document.querySelectorAll<HTMLElement>(".magnetic"));
@@ -103,43 +100,13 @@ export default function Home() {
       return () => { el.removeEventListener("mousemove", move); el.removeEventListener("mouseleave", leave); };
     });
     return () => offs.forEach((f) => f());
-  }, [tab, data, busy]);
-
-  async function runLive(update: boolean) {
-    setRunErr("");
-    const blocks = draft.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
-    if (!blocks.length) { setRunErr("Paste at least one message, or upload a .txt pack."); return; }
-    let store: any = null;
-    if (update) {
-      try { store = JSON.parse(localStorage.getItem("relief_store") || "null"); } catch {}
-      if (!store) { setRunErr("No earlier run is saved in this browser — run a new assessment first."); return; }
-    }
-    try {
-      for (let i = 0; i < blocks.length; i++) {
-        setBusy(`Reading message ${i + 1} of ${blocks.length}…`);
-        const r = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "ingest", store, message: blocks[i] }) });
-        const j = await r.json();
-        if (!r.ok) throw new Error(j.error || "Reading failed.");
-        store = j.store;
-      }
-      setBusy("Planning…");
-      const r = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "solve", store }) });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error || "Planning failed.");
-      try { localStorage.setItem("relief_store", JSON.stringify(j.store)); } catch {}
-      setHasStore(true);
-      setData(j.data);
-      setTrace(j.trace);
-      setBusy("");
-      setDraft("");
-      setTab("plan");
-    } catch (e: any) {
-      setBusy("");
-      setRunErr(e?.message || "Something went wrong.");
-    }
-  }
+  }, [tab, data]);
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("relief_result");
+      if (saved) { const j = JSON.parse(saved); setData(j.data); setTrace(j.trace); setLive(true); return; }
+    } catch {}
     fetch("/data/plan.json")
       .then((r) => { if (!r.ok) throw new Error("no run yet"); return r.json(); })
       .then(setData)
@@ -195,24 +162,24 @@ export default function Home() {
                 {n.id === "messages" && messages.length > 0 && <span className="ml-1.5 text-[13px] italic">({messages.length})</span>}
               </button>
             ))}
+            <a href="/run" className="fell-sc rounded-sm px-4 py-2 text-[15.5px] tracking-wide text-[#efe3c0] transition hover:text-goldbright">IV. Run It Live</a>
+            <a href="/about" className="fell-sc rounded-sm px-4 py-2 text-[15.5px] tracking-wide text-[#efe3c0] transition hover:text-goldbright">V. About Us</a>
           </div>
         </nav>
 
         <div className="relative z-10 mx-auto max-w-[880px] px-5 pb-[clamp(1.8rem,5vh,3rem)] pt-[clamp(1.4rem,4vh,2.4rem)] text-center">
           <p className="fell text-[clamp(0.82rem,1.5vw,0.95rem)] italic tracking-[0.14em] text-[#d8c48d]">
-            {tab === "plan" ? "TWELVE MESSAGES · FIVE DAYS · THREE CAMPS" : tab === "trace" ? "EVERY CALL, NUMBERED AND COUNTED" : tab === "run" ? "YOUR PACK, PLANNED LIVE" : "THE PACK, AS IT ARRIVED"}
+            {tab === "plan" ? "TWELVE MESSAGES · FIVE DAYS · THREE CAMPS" : tab === "trace" ? "EVERY CALL, NUMBERED AND COUNTED" : "THE PACK, AS IT ARRIVED"}
           </p>
           <h1 className="fell-sc mt-2 text-[clamp(2.4rem,6.5vw,4rem)] leading-none text-[#efe3c0]" style={{ textShadow: "0 3px 0 rgba(0,0,0,.35)" }}>
             {tab === "plan" && <>The Relief <span className="goldline">Plan</span></>}
             {tab === "trace" && <>The <span className="goldline">Trace</span></>}
             {tab === "messages" && <>Owl <span className="goldline">Post</span></>}
-            {tab === "run" && <>Run It <span className="goldline">Live</span></>}
           </h1>
           <p className="mx-auto mt-3 max-w-[620px] text-[clamp(1rem,1.6vw,1.15rem)] italic leading-relaxed text-[#cbbd93]">
             {tab === "plan" && "Every figure below is traced to the message it came from. The model only reads — the planning, the arithmetic and the refusals are plain code."}
             {tab === "trace" && "Nothing the model does is hidden. Each call is printed with its number, its one job, what went in, what came out, and what it cost."}
             {tab === "messages" && "Every message in the pack, flagged with what the system did with it — the stale, the conflicting and the irrelevant among them."}
-            {tab === "run" && "No demo data. Paste or upload any real pack of messages and the engine plans it here — then send update messages and watch the plan change."}
           </p>
 
           {s && tab === "plan" && (
@@ -251,10 +218,17 @@ export default function Home() {
         <div className="mx-auto max-w-[1120px] px-[clamp(1.1rem,4vw,2.5rem)] py-[clamp(2rem,5vw,3.6rem)]">
           {error && <div className="hp-panel rise p-4 italic text-muted">{error}</div>}
 
+          {live && tab === "plan" && (
+            <div className="mb-8 flex flex-wrap items-center gap-3 rounded border border-accent/60 bg-[#c9a227]/10 px-4 py-3">
+              <p className="italic">This is your live run from the assessment page.</p>
+              <button onClick={backToSample} className="magnetic rounded-full bg-[#8c6d1f] px-4 py-1.5 text-[14px] font-bold text-[#fff7dd]">Back to the sample pack</button>
+            </div>
+          )}
+
           {plan && tab === "plan" && (
             <>
               {/* Dashboard — graphical view of the same figures */}
-              <section className="stack-card" data-slide style={{ top: "10px", ["--sx" as any]: "-44px" }}>
+              <section className="hp-panel p-[clamp(18px,3vw,30px)]" data-slide style={{ ["--sx" as any]: "-44px" }}>
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">The Dashboard</h2>
                   <p className="italic text-faint">the whole operation, drawn</p>
@@ -308,7 +282,7 @@ export default function Home() {
               </section>
 
               {/* Shelter */}
-              <section className="stack-card" data-slide style={{ top: "20px", ["--sx" as any]: "44px" }}>
+              <section className="rise mt-[clamp(2.2rem,5vw,3.6rem)]" data-slide style={{ ["--sx" as any]: "44px" }}>
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">The Map — Shelter</h2>
                   <p className="italic text-faint">women-and-children section kept separate in every camp ({plan.shelter.women_children_pct}%)</p>
@@ -329,7 +303,7 @@ export default function Home() {
 
 
               {/* Food + Medical */}
-              <section className="stack-card grid gap-x-12 gap-y-10 lg:grid-cols-2" data-slide style={{ top: "30px", ["--sx" as any]: "-44px" }}>
+              <section className="rise mt-[clamp(2.2rem,5vw,3.6rem)] grid gap-x-12 gap-y-10 lg:grid-cols-2" data-slide style={{ ["--sx" as any]: "-44px" }}>
                 <div>
                   <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">The Larder — Food</h2>
                   <p className="mt-3 text-[1.06rem] leading-relaxed">
@@ -353,7 +327,7 @@ export default function Home() {
 
 
               {/* Transport */}
-              <section className="stack-card" data-slide style={{ top: "40px", ["--sx" as any]: "44px" }}>
+              <section className="rise mt-[clamp(2.2rem,5vw,3.6rem)]" data-slide style={{ ["--sx" as any]: "44px" }}>
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">Journeys — Transport</h2>
                   <p className="italic text-faint">every load weighed against its vehicle</p>
@@ -383,7 +357,7 @@ export default function Home() {
 
 
               {/* Budget — the vaults */}
-              <section className="stack-card" data-slide style={{ top: "50px", ["--sx" as any]: "-44px" }}>
+              <section className="rise mt-[clamp(2.2rem,5vw,3.6rem)]" data-slide style={{ ["--sx" as any]: "-44px" }}>
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">Gringotts — The Vaults</h2>
                   <p className="italic text-faint">donor pools never mix; each cost is charged only to its own pool</p>
@@ -409,7 +383,7 @@ export default function Home() {
 
 
               {/* Shifts + decisions */}
-              <section className="stack-card grid gap-x-12 gap-y-10 lg:grid-cols-2" data-slide style={{ top: "60px", ["--sx" as any]: "44px" }}>
+              <section className="rise mt-[clamp(2.2rem,5vw,3.6rem)] grid gap-x-12 gap-y-10 lg:grid-cols-2" data-slide style={{ ["--sx" as any]: "44px" }}>
                 <div>
                   <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">Prefect Rota — Shifts</h2>
                   {plan.shifts.volunteers ? (
@@ -444,7 +418,7 @@ export default function Home() {
 
 
               {/* Self-check */}
-              <section className="stack-card" data-slide style={{ top: "70px", ["--sx" as any]: "-44px" }}>
+              <section className="rise mt-[clamp(2.2rem,5vw,3.6rem)]" data-slide style={{ ["--sx" as any]: "-44px" }}>
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">The Sorting of Checks</h2>
                   <p className="italic text-faint">the plan re-verified by code after every run and update</p>
@@ -467,49 +441,6 @@ export default function Home() {
                 )}
               </section>
             </>
-          )}
-
-          {tab === "run" && (
-            <section className="stack-card" data-slide style={{ top: "10px", ["--sx" as any]: "-44px" }}>
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                <h2 className="fell-sc text-[clamp(1.6rem,3.4vw,2.3rem)] text-accent-dark">Run a New Assessment</h2>
-                <p className="italic text-faint">the same engine, from this page</p>
-              </div>
-              <p className="mt-3 max-w-[68ch] leading-relaxed">
-                Paste a pack of messages below, or upload the .txt file. The engine runs on the server — no key, no setup. The model reads each message;
-                plain code does the planning — exactly as the command-line run does. Afterwards, paste a
-                single new message and send it as an update: the plan re-plans around it.
-              </p>
-              <div className="mt-6 grid gap-5">
-                <div>
-                  <label className="fell-sc text-[1.05rem] text-accent-dark" htmlFor="pack-text">Messages</label>
-                  <textarea id="pack-text" rows={10} value={draft} onChange={(e) => setDraft(e.target.value)}
-                    placeholder={"Paste messages here — one message per block, a blank line between messages.\n\nFor an update, paste just the new message (1–3 blocks)."}
-                    className="mt-1.5 w-full rounded border border-line bg-[#fffaf0]/70 px-3 py-2.5 leading-relaxed text-ink outline-none focus:border-accent" />
-                  <div className="mt-2 flex flex-wrap items-center gap-3">
-                    <label className="rounded-full border border-accent px-4 py-2 text-[0.95rem] font-bold text-accent-dark transition hover:bg-[#c9a227]/15">
-                      Upload a .txt pack
-                      <input type="file" accept=".txt,text/plain" className="hidden"
-                        onChange={(e) => { const f = e.target.files?.[0]; if (f) f.text().then(setDraft); }} />
-                    </label>
-                    <span className="text-[0.88rem] italic text-faint">the file fills the box above — nothing is uploaded anywhere</span>
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <button onClick={() => runLive(false)} disabled={!!busy}
-                    className="magnetic rounded-full bg-[#8c6d1f] px-6 py-3 font-bold text-[#fff7dd] shadow hover:bg-[#6d5516] disabled:opacity-50">
-                    Run new assessment
-                  </button>
-                  <button onClick={() => runLive(true)} disabled={!!busy}
-                    className="magnetic rounded-full border border-accent px-6 py-3 font-bold text-accent-dark hover:bg-[#c9a227]/15 disabled:opacity-50">
-                    Send as update
-                  </button>
-                  {busy && <span className="italic text-faint">{busy}</span>}
-                </div>
-                {hasStore && !busy && <p className="text-[0.92rem] italic text-faint">A run is saved in this browser — updates will build on it.</p>}
-                {runErr && <p className="rounded border border-howler/50 bg-howler/10 px-3 py-2 font-bold text-howler">{runErr}</p>}
-              </div>
-            </section>
           )}
 
           {tab === "trace" && (
