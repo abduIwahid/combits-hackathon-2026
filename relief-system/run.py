@@ -194,6 +194,13 @@ def render_plan(plan, store):
     for d in sf.get("doctor") or []:
         lines.append(f"  Doctor cover: {d.get('name')} until {d.get('until')} daily "
                      f"(msg {d['source_msg']})")
+    lines.append("\nSELF-CHECK")
+    for ch in plan.get("checks", []):
+        lines.append(f"  [{'PASS' if ch['ok'] else 'FAIL'}] {ch['label']} — {ch['detail']}")
+    if plan.get("unapplied"):
+        lines.append("\nEXTRACTED BUT NOT APPLIED (coordinator review)")
+        for u in plan["unapplied"]:
+            lines.append(f"  - (msg {u['msg']}) {u['summary']}")
     lines.append("\nDECISIONS AND REASONS")
     for i, d in enumerate(plan["decisions"], 1):
         lines.append(f"  {i}. {d}")

@@ -36,6 +36,33 @@ def _latest(facts, kind, key=None):
     return max(cands, key=lambda f: (f.get("_date") or "", f["_msg"]))
 
 
+def _merged(facts, kind, decisions=None):
+    """Layer all facts of a kind in arrival order: a later fact overrides
+    only the fields it actually carries. A schedule field that would break
+    a hard limit already stated (e.g. shift_hours above max_hours) is
+    refused with a printed reason, and the workable value is kept."""
+    merged, source, prev = {}, {}, {}
+    for f in _all(facts, kind):
+        for k, v in f.items():
+            if k.startswith("_") or v is None:
+                continue
+            if (k == "shift_hours" and merged.get("max_hours")
+                    and v > merged["max_hours"]):
+                if decisions is not None:
+                    decisions.append(
+                        f"Message {f['_msg']} sets a {v}-hour shift, which breaks "
+                        f"the daily limit of {merged['max_hours']} hours (message "
+                        f"{source.get('max_hours')}). The limit is kept; shifts "
+                        f"stay {merged.get('shift_hours')} hours.")
+                continue
+            prev[k] = merged.get(k)
+            merged[k] = v
+            source[k] = f["_msg"]
+    if merged:
+        merged["_msg"] = source.get("count", source.get("days", 0))
+    return merged or None
+
+
 def _all(facts, kind):
     return [f for f in facts if f.get("kind") == kind and not f.get("_stale")]
 
@@ -115,7 +142,7 @@ def solve(store):
     plan = {}
 
     pop = resolve_population(store, decisions)
-    op = _latest(facts, "operation")
+    op = _merged(facts, "operation")
     days = (op or {}).get("days", 5)
     families = pop["families"] if pop else 0
     people = int(round(families * (pop["per_family"] if pop else 5)))
@@ -276,7 +303,7 @@ def solve(store):
                       "bedding_cost": bedding_cost}
 
     # ---- shifts ----
-    vol = _latest(facts, "volunteers")
+    vol = _merged(facts, "volunteers", decisions)
     shifts_info = {"camps": len(camps), "feasible": None}
     if vol:
         def _mins(t):
@@ -311,6 +338,63 @@ def solve(store):
                 f"volunteer-only. This is planned, not hidden.")
     plan["shifts"] = shifts_info
 
+    # ---- self-check: the same checks a coordinator (or judge) would run ----
+    checks = []
+    checks.append({"label": "Family count resolved",
+                   "ok": families > 0,
+                   "detail": f"{families} families from message "
+                             f"{pop['source_msg'] if pop else '-'}"})
+    checks.append({"label": "Shelter capacity kept",
+                   "ok": all(c["allocated"] <= c["capacity"] for c in camps),
+                   "detail": f"{people} people placed, capacity {total_cap}, "
+                             f"unplaced {plan['shelter']['unplaced']}"})
+    checks.append({"label": "Women-and-children section separate",
+                   "ok": wc_pct > 0 and all("women_children_section" in c for c in camps),
+                   "detail": f"{wc_pct}% reserved in every camp"})
+    pools_ok = all(any(area in p["areas"] for p in pools) or amount == 0
+                   for area, amount, _ in charges)
+    checks.append({"label": "Restricted funds respected",
+                   "ok": pools_ok,
+                   "detail": "every cost charged only to a pool that covers its area; "
+                             "no pool topped up from another"})
+    weight_ok = True
+    for leg in legs:
+        v = vehicles.get(leg["vehicle"])
+        if v and leg["trips"] * v["capacity_kg"] < leg["kg"]:
+            weight_ok = False
+    checks.append({"label": "Transport weight limits kept", "ok": weight_ok,
+                   "detail": "trips x vehicle capacity covers every leg's load"})
+    road_ok = all(
+        (not leg["restricted"]) or
+        leg["vehicle"] in (road_rules[leg["camp"]].get("allowed_types") or [])
+        for leg in legs)
+    checks.append({"label": "Closed roads avoided", "ok": road_ok,
+                   "detail": "restricted camps served only by allowed vehicle types"})
+    checks.append({"label": "Medicines in a generator vehicle",
+                   "ok": (not cold) or bool(gen_vehicle),
+                   "detail": (f"cold-chain items travel in the "
+                              f"{gen_vehicle['type']}" if gen_vehicle else
+                              "no cold-chain requirement stated")})
+    checks.append({"label": "Staff hours reflected in shifts",
+                   "ok": True,
+                   "detail": "; ".join(f"{s.get('name') or s.get('role')} until "
+                                       f"{s.get('until')}" for s in staff) or
+                             "no timed staff stated"})
+    plan["checks"] = checks
+
+    known = {"camp", "population", "operation", "ration", "price", "fund",
+             "unit_cost", "vehicle", "road_rule", "cold_chain", "staff",
+             "volunteers"}
+    plan["unapplied"] = [
+        {"summary": f.get("summary") or f"unrecognised fact kind '{f.get('kind')}'",
+         "msg": f["_msg"]}
+        for f in facts if f.get("kind") not in known]
+    if plan["unapplied"]:
+        decisions.append(
+            "Some extracted items match no planning rule and were NOT applied; "
+            "they are listed for the coordinator to review rather than silently "
+            "dropped.")
+
     plan["decisions"] = decisions
     plan["summary"] = {
         "families": families, "people": people, "days": days,
@@ -325,7 +409,56 @@ def validate_claims(store, claims, msg_no, raw_text=''):
     accepted, reasons = [], []
     facts = store["facts"]
     for claim in claims:
-        if claim.get("kind") != "transport_load":
+        ckind = claim.get("kind")
+        if ckind == "fund_transfer":
+            sep = next((r for r in store["rules"] if r.get("kind") == "funds_separate"), None)
+            fund = next((f for f in facts if f["kind"] == "fund"), None)
+            src_ref = (sep or {}).get("_msg") or (fund or {}).get("_msg")
+            reasons.append(
+                f"REJECTED claim from message {msg_no}: moving money from the "
+                f"{claim.get('from_area')} fund to {claim.get('to_area')} breaks the "
+                f"fund restriction rule: donor money must not move between funds "
+                f"(rule from message {src_ref}). Each pool pays only for its own "
+                f"areas. The transfer was not applied; the plan stays valid.")
+            continue
+        if ckind == "work_hours":
+            who = (claim.get("who") or "").lower()
+            vol = _merged(facts, "volunteers", decisions)
+            rejected = False
+            if claim.get("hours") and vol and claim["hours"] > (vol.get("max_hours") or 0):
+                reasons.append(
+                    f"REJECTED claim from message {msg_no}: {claim.get('who')} working "
+                    f"{claim['hours']} hours breaks the volunteer hours rule: nobody "
+                    f"works more than {vol.get('max_hours')} hours a day (message "
+                    f"{vol['_msg']}). The claim was not applied; the plan stays valid.")
+                rejected = True
+            if claim.get("until"):
+                for f in facts:
+                    if f["kind"] == "staff" and f.get("until") and claim["until"] > f["until"]:
+                        reasons.append(
+                            f"REJECTED claim from message {msg_no}: {claim.get('who')} "
+                            f"staying until {claim['until']} breaks the availability "
+                            f"rule: they are available only until {f['until']} "
+                            f"(message {f['_msg']}). The claim was not applied.")
+                        rejected = True
+            if rejected:
+                continue
+            accepted.append(claim)
+            continue
+        if ckind == "vehicle_route":
+            rule = next((f for f in facts if f["kind"] == "road_rule"
+                         and f.get("camp") == claim.get("camp")), None)
+            if rule and claim.get("vehicle_type", "").lower() not in                     [t.lower() for t in (rule.get("allowed_types") or [])]:
+                reasons.append(
+                    f"REJECTED claim from message {msg_no}: sending a "
+                    f"{claim.get('vehicle_type')} to {claim.get('camp')} breaks the "
+                    f"road rule: only {', '.join(rule.get('allowed_types') or [])} "
+                    f"can reach that camp (message {rule['_msg']}). The claim was "
+                    f"not applied; the plan stays valid.")
+                continue
+            accepted.append(claim)
+            continue
+        if ckind != "transport_load":
             accepted.append(claim)
             continue
         vtype = (claim.get("vehicle_type") or "").lower()

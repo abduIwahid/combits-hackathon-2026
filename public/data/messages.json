@@ -34,7 +34,7 @@
   "text": "Finance, email, 15 Nov\nMedical fund Rs 300,000, medical use only. Shelter and transport fund Rs 450,000, for those two only. Bedding kit Rs 2,500 per family. Medicine pack Rs 350 per person.",
   "status": "used",
   "reason": null,
-  "sender": "",
+  "sender": "Finance",
   "date": "2026-11-15",
   "facts_count": 4,
   "calls": 1
@@ -52,8 +52,8 @@
  {
   "no": 6,
   "text": "Ration supplier, WhatsApp, 16 Nov\nSalam! Ration ka naya rate Rs 260 per kg hai. Delivery free hai. Purana rate khatam.",
-  "status": "stale",
-  "reason": "All facts from this message were superseded by a later message. price ration_kg = 260 from message 6 is stale: superseded by message 13 (2026-11-18).",
+  "status": "used",
+  "reason": null,
   "sender": "Ration supplier",
   "date": "2026-11-16",
   "facts_count": 1,
@@ -76,7 +76,7 @@
   "reason": null,
   "sender": "Driver",
   "date": "2026-11-16",
-  "facts_count": 1,
+  "facts_count": 2,
   "calls": 1
  },
  {
@@ -117,29 +117,6 @@
   "sender": "TV news crew",
   "date": "2026-11-17",
   "facts_count": 0,
-  "calls": 1
- },
- {
-  "no": 13,
-  "text": "Ration supplier, WhatsApp, 18 Nov\nSalam, rate ab Rs 280 per kg ho gaya hai, kal se.",
-  "status": "used",
-  "reason": null,
-  "sender": "Ration supplier",
-  "date": "2026-11-18",
-  "facts_count": 1,
-  "calls": 1
- },
- {
-  "no": 14,
-  "text": "Driver, WhatsApp, 18 Nov\nI will send the whole month of rations in one truck tomorrow.",
-  "status": "rejected",
-  "reason": "REJECTED claim from message 14: sending 10,080 kg in one truck breaks the vehicle capacity rule: a truck carries at most 1,000 kg per trip (fleet, message 7). 10,080 kg needs at least 11 trips. The claim was not applied; the plan stays valid.",
-  "sender": "Driver",
-  "date": "2026-11-18",
-  "claim_rejections": [
-   "REJECTED claim from message 14: sending 10,080 kg in one truck breaks the vehicle capacity rule: a truck carries at most 1,000 kg per trip (fleet, message 7). 10,080 kg needs at least 11 trips. The claim was not applied; the plan stays valid."
-  ],
-  "facts_count": 0,
-  "calls": 1
+  "calls": 2
  }
 ]

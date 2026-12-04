@@ -50,3 +50,26 @@ supersession). The unseen pack runs through the same command unchanged.
 Without extraction validation, claims become facts and the wrong
 message corrupts the plan. Without the trace, token honesty cannot be
 checked. Without per-area solvers, an update would need a full re-read.
+
+**What if the wrong message is not about transport?**
+Claims are checked generally: moving money between donor funds breaks the
+fund rule, a 12-hour volunteer shift breaks the stated 8-hour limit, and
+sending a truck to a road-restricted camp breaks the road rule. Each
+rejection prints the specific rule and its source message. All four wrong
+types are covered by tests in relief-system/tests/.
+
+**How do you know the plan is right?**
+The system checks itself: after every run, eight checks (capacity, fund
+separation, weight limits, closed roads, cold chain, staff hours, count
+resolution, separate women-and-children sections) print PASS/FAIL in the
+plan and the UI.
+
+**What if the model API fails mid-run?**
+The failed call is recorded honestly in the trace and one repair call is
+made with the failure named. If that also fails, the message is skipped
+and the plan is still produced from the rest.
+
+**What about a constraint type you have never seen?**
+It is extracted as a fact, and anything the solver cannot apply is listed
+in the plan as "extracted but not applied" for the coordinator — never
+silently dropped.

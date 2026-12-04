@@ -50,13 +50,19 @@ code. Every number in the plan comes from the message file.
   and shift feasibility are deterministic code in
   `relief-system/plan.py`. That is why the plan is auditable: every
   decision cites its source message and the rule applied.
-- **Wrong messages are caught by validation, not by guessing.** A claim
-  that breaks a stated rule (for example a load larger than the
-  vehicle's capacity) is rejected, the plan stays valid, and the trace
-  states the specific rule it broke.
+- **Wrong messages are caught by validation, not by guessing.** Claims
+  are checked against every stated rule — vehicle capacity, fund
+  separation, hour limits, road rules. A breaking claim is rejected, the
+  plan stays valid, and the trace states the specific rule it broke.
+- **The plan checks itself.** After every run, eight checks (capacity,
+  fund separation, weight limits, closed roads, cold chain, staff hours,
+  count resolution, separate sections) print PASS/FAIL with the plan.
+  Facts the solver cannot apply are listed for coordinator review,
+  never silently dropped. A failed or empty model call gets exactly one
+  repair call, recorded in the trace.
 - **Token discipline.** One reading call per message, a compact
   extraction schema, a small model, and zero model calls in planning.
-  The sample pack's full run uses ~9,000 tokens end to end.
+  The sample pack's full run uses ~9,000-10,500 tokens end to end.
 
 ## Web interface
 

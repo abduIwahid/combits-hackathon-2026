@@ -218,6 +218,27 @@ export default function Home() {
                     {plan.decisions.map((d: string, i: number) => <li key={i}>{d}</li>)}
                   </ol>
                 </div>
+
+                <div className="aurora-card p-4">
+                  <h2 className="text-base font-bold">Self-check</h2>
+                  <p className="mt-0.5 text-xs font-medium text-muted">The plan re-verified by code after every run and update</p>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {(plan.checks || []).map((ch: any, i: number) => (
+                      <div key={i} className="flex items-start gap-2 text-sm">
+                        <span className={`mt-0.5 rounded px-2 py-0.5 text-[11px] font-extrabold ${ch.ok ? "bg-[#e8f2fe] text-accent-dark" : "bg-red-100 text-red-700"}`}>{ch.ok ? "PASS" : "FAIL"}</span>
+                        <span><strong>{ch.label}</strong> <span className="text-muted">— {ch.detail}</span></span>
+                      </div>
+                    ))}
+                  </div>
+                  {(plan.unapplied || []).length > 0 && (
+                    <div className="mt-3 border-t border-line pt-3">
+                      <h3 className="text-sm font-bold">Extracted but not applied — coordinator review</h3>
+                      {plan.unapplied.map((u: any, i: number) => (
+                        <p key={i} className="mt-1 text-sm text-muted">(msg {u.msg}) {u.summary}</p>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </section>
             </>
           )}

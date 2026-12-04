@@ -35,9 +35,9 @@
    "kg_per_family_day": 3,
    "days": 5,
    "total_kg": 1680,
-   "rate": 280,
-   "rate_source_msg": 13,
-   "cost": 470400
+   "rate": 260,
+   "rate_source_msg": 6,
+   "cost": 436800
   },
   "transport": {
    "legs": [
@@ -156,11 +156,11 @@
       {
        "area": "food",
        "label": "Rations",
-       "amount": 470400
+       "amount": 436800
       }
      ],
-     "spent": 470400,
-     "remaining": 429600
+     "spent": 436800,
+     "remaining": 463200
     },
     {
      "areas": [
@@ -203,7 +203,7 @@
      "remaining": 108000
     }
    ],
-   "total_cost": 1008400,
+   "total_cost": 974800,
    "bedding_cost": 280000
   },
   "shifts": {
@@ -226,18 +226,66 @@
     }
    ]
   },
+  "checks": [
+   {
+    "label": "Family count resolved",
+    "ok": true,
+    "detail": "112 families from message 11"
+   },
+   {
+    "label": "Shelter capacity kept",
+    "ok": true,
+    "detail": "560 people placed, capacity 600, unplaced 0"
+   },
+   {
+    "label": "Women-and-children section separate",
+    "ok": true,
+    "detail": "70% reserved in every camp"
+   },
+   {
+    "label": "Restricted funds respected",
+    "ok": true,
+    "detail": "every cost charged only to a pool that covers its area; no pool topped up from another"
+   },
+   {
+    "label": "Transport weight limits kept",
+    "ok": true,
+    "detail": "trips x vehicle capacity covers every leg's load"
+   },
+   {
+    "label": "Closed roads avoided",
+    "ok": true,
+    "detail": "restricted camps served only by allowed vehicle types"
+   },
+   {
+    "label": "Medicines in a generator vehicle",
+    "ok": true,
+    "detail": "cold-chain items travel in the van"
+   },
+   {
+    "label": "Staff hours reflected in shifts",
+    "ok": true,
+    "detail": "Sana until 18:00"
+   }
+  ],
+  "unapplied": [
+   {
+    "summary": "Dhok Bridge ke baad wali sarak band hai, pani bohat hai",
+    "msg": 8
+   }
+  ],
   "decisions": [
-   "REJECTED claim from message 14: sending 10,080 kg in one truck breaks the vehicle capacity rule: a truck carries at most 1,000 kg per trip (fleet, message 7). 10,080 kg needs at least 11 trips. The claim was not applied; the plan stays valid.",
-   "Family count resolved to 112: Rule from message 2: where counts disagree, plan on the higher one. Other count(s) not used: 96 (message 1).",
+   "Family count resolved to 112: Rule from message 2: where counts disagree, plan on the higher one. Other count(s) not used: 96 (message 1), 96 (message 11).",
    "Medicines (vaccines, insulin) travel only in the van: it has a generator and cold box, as required by message 9. One medicine trip per camp.",
-   "Sana is available only until 18:00 (message 9); camps run to 20:00, so medical cover after 18:00 is volunteer-only. This is planned, not hidden."
+   "Sana is available only until 18:00 (message 9); camps run to 20:00, so medical cover after 18:00 is volunteer-only. This is planned, not hidden.",
+   "Some extracted items match no planning rule and were NOT applied; they are listed for the coordinator to review rather than silently dropped."
   ],
   "summary": {
    "families": 112,
    "people": 560,
    "days": 5,
    "total_kg": 1680,
-   "total_cost": 1008400
+   "total_cost": 974800
   }
  },
  "messages": [
@@ -276,7 +324,7 @@
    "text": "Finance, email, 15 Nov\nMedical fund Rs 300,000, medical use only. Shelter and transport fund Rs 450,000, for those two only. Bedding kit Rs 2,500 per family. Medicine pack Rs 350 per person.",
    "status": "used",
    "reason": null,
-   "sender": "",
+   "sender": "Finance",
    "date": "2026-11-15",
    "facts_count": 4,
    "calls": 1
@@ -294,8 +342,8 @@
   {
    "no": 6,
    "text": "Ration supplier, WhatsApp, 16 Nov\nSalam! Ration ka naya rate Rs 260 per kg hai. Delivery free hai. Purana rate khatam.",
-   "status": "stale",
-   "reason": "All facts from this message were superseded by a later message. price ration_kg = 260 from message 6 is stale: superseded by message 13 (2026-11-18).",
+   "status": "used",
+   "reason": null,
    "sender": "Ration supplier",
    "date": "2026-11-16",
    "facts_count": 1,
@@ -318,7 +366,7 @@
    "reason": null,
    "sender": "Driver",
    "date": "2026-11-16",
-   "facts_count": 1,
+   "facts_count": 2,
    "calls": 1
   },
   {
@@ -359,30 +407,7 @@
    "sender": "TV news crew",
    "date": "2026-11-17",
    "facts_count": 0,
-   "calls": 1
-  },
-  {
-   "no": 13,
-   "text": "Ration supplier, WhatsApp, 18 Nov\nSalam, rate ab Rs 280 per kg ho gaya hai, kal se.",
-   "status": "used",
-   "reason": null,
-   "sender": "Ration supplier",
-   "date": "2026-11-18",
-   "facts_count": 1,
-   "calls": 1
-  },
-  {
-   "no": 14,
-   "text": "Driver, WhatsApp, 18 Nov\nI will send the whole month of rations in one truck tomorrow.",
-   "status": "rejected",
-   "reason": "REJECTED claim from message 14: sending 10,080 kg in one truck breaks the vehicle capacity rule: a truck carries at most 1,000 kg per trip (fleet, message 7). 10,080 kg needs at least 11 trips. The claim was not applied; the plan stays valid.",
-   "sender": "Driver",
-   "date": "2026-11-18",
-   "claim_rejections": [
-    "REJECTED claim from message 14: sending 10,080 kg in one truck breaks the vehicle capacity rule: a truck carries at most 1,000 kg per trip (fleet, message 7). 10,080 kg needs at least 11 trips. The claim was not applied; the plan stays valid."
-   ],
-   "facts_count": 0,
-   "calls": 1
+   "calls": 2
   }
  ]
 }
