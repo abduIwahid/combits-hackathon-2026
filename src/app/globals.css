@@ -24,6 +24,9 @@ body {
   line-height: 1.6;
 }
 
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid #c9a227; outline-offset: 2px; }
+
 .fell { font-family: var(--font-fell), Georgia, serif; }
 .fell-sc { font-family: var(--font-fellsc), Georgia, serif; font-weight: 400; }
 

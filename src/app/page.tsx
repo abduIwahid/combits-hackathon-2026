@@ -31,7 +31,7 @@ function Snitch() {
     const el = ref.current;
     if (!el) return;
     const st = { x: innerWidth * 0.72, y: 150, vx: 0, vy: 0, tx: innerWidth * 0.72, ty: 150, idle: 0 };
-    const onMove = (e: PointerEvent) => { st.tx = e.clientX; st.ty = e.clientY - 52; st.idle = 0; };
+    const onMove = (e: PointerEvent) => { st.tx = e.clientX; st.ty = e.clientY; st.idle = 0; };
     addEventListener("pointermove", onMove, { passive: true });
     let raf = 0; let last = performance.now();
     const tick = (t: number) => {
@@ -41,12 +41,13 @@ function Snitch() {
         st.tx = innerWidth * (0.5 + Math.sin(t * 0.00021) * 0.36);
         st.ty = innerHeight * (0.3 + Math.cos(t * 0.00031) * 0.16);
       }
-      const k = 0.045 * dt, damp = Math.pow(0.86, dt);
+      // stiff spring + firm damping: the ball sits on the pointer, no trailing gap
+      const k = 0.16 * dt, damp = Math.pow(0.68, dt);
       st.vx = (st.vx + (st.tx - st.x) * k) * damp;
       st.vy = (st.vy + (st.ty - st.y) * k) * damp;
       st.x += st.vx * dt; st.y += st.vy * dt;
-      const bank = Math.max(-24, Math.min(24, st.vx * 1.1));
-      el.style.transform = `translate(${st.x - 23}px, ${st.y - 17 + Math.sin(t * 0.006) * 3}px) rotate(${bank}deg)`;
+      const bank = Math.max(-18, Math.min(18, st.vx * 0.8));
+      el.style.transform = `translate(${st.x - 23}px, ${st.y - 17 + Math.sin(t * 0.006) * 1.2}px) rotate(${bank}deg)`;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -114,7 +115,7 @@ export default function Home() {
           <div className="flex flex-wrap gap-x-2 gap-y-1">
             {NAV.map((n) => (
               <button key={n.id} onClick={() => setTab(n.id)}
-                className={`fell-sc rounded-sm px-3.5 py-1.5 text-[15.5px] tracking-wide transition ${
+                className={`fell-sc cursor-pointer rounded-sm px-4 py-2 text-[15.5px] tracking-wide transition ${
                   tab === n.id ? "bg-[#c9a227] text-[#241a05]" : "text-[#efe3c0] hover:text-goldbright"}`}>
                 {n.label}
                 {n.id === "messages" && messages.length > 0 && <span className="ml-1.5 text-[13px] italic">({messages.length})</span>}
